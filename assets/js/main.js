@@ -13,7 +13,7 @@
     $(function () { preloader(); });
     setTimeout(preloader, 2500);
     // v2 perf: AOS/GSAP/ScrollTrigger/SplitText carregados dinamicamente apos o load (FCP).
-    var animLibs = ['assets/js/aos.js', 'assets/js/gsap.min.js', 'assets/js/ScrollTrigger.min.js', 'assets/js/SplitText.min.js'];
+    var animLibs = ['assets/js/gsap.min.js', 'assets/js/ScrollTrigger.min.js', 'assets/js/SplitText.min.js'];
     function loadScript(src, cb) {
         var el = document.createElement('script');
         el.src = src; el.defer = true;
@@ -26,7 +26,6 @@
         animLibs.forEach(function (src) {
             loadScript(src, function () {
                 if (--pending === 0) {
-                    aosAnimation();
                     initTextAnimations();
                 }
             });
@@ -200,14 +199,6 @@
     /*=============================================
         =           Aos Active       =
     =============================================*/
-    function aosAnimation() {
-        AOS.init({
-            duration: 1000,
-            mirror: true,
-            once: true,
-            disable: reducedMotion ? true : 'mobile',
-        });
-    }
 
     /*=============================================
         =           Gsap text Animation       =
