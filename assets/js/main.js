@@ -37,11 +37,13 @@
         //Menu Toggle Btn
         $('.mobile-nav-toggler').on('click', function () {
             $('body').addClass('mobile-menu-visible');
+            $('.mobile-nav-toggler button').attr('aria-expanded', 'true');
         });
 
         //Menu Toggle Btn
         $('.tgmobile__menu-backdrop, .tgmobile__menu .close-btn').on('click', function () {
             $('body').removeClass('mobile-menu-visible');
+            $('.mobile-nav-toggler button').attr('aria-expanded', 'false');
         });
     };
 
@@ -145,10 +147,12 @@
     =============================================*/
     $(".menu-tigger").on("click", function () {
         $(".offCanvas__info, .offCanvas__overly").addClass("active");
+        $(this).attr("aria-expanded", "true");
         return false;
     });
     $(".menu-close, .offCanvas__overly").on("click", function () {
         $(".offCanvas__info, .offCanvas__overly").removeClass("active");
+    $(".menu-tigger").attr("aria-expanded", "false");
     });
 
 
@@ -271,6 +275,11 @@
     });
 
     /*=============================================
+        =    prefers-reduced-motion guard (a11y) =
+    =============================================*/
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    /*=============================================
         =           Aos Active       =
     =============================================*/
     function aosAnimation() {
@@ -278,14 +287,14 @@
             duration: 1000,
             mirror: true,
             once: true,
-            disable: 'mobile',
+            disable: reducedMotion ? true : 'mobile',
         });
     }
 
     /*=============================================
         =           Gsap text Animation       =
     =============================================*/
-    if ($('.text-anim').length) {
+    if (!reducedMotion && $('.text-anim').length) {
         let staggerAmount = 0.05,
             translateXValue = 20,
             delayValue = 0.5,
@@ -311,7 +320,7 @@
         });
     }
 
-    if ($('.text-anim2').length) {
+    if (!reducedMotion && $('.text-anim2').length) {
         let staggerAmount = 0.03,
             translateXValue = 20,
             delayValue = 0.1,
