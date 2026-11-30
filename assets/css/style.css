@@ -43,7 +43,8 @@
 /* paletas de cores */
 
 
-@import url("https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,100..900;1,100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap");
+/* fonts: Google Fonts carregado via <link> no index.html (perf) */
+
 .text-theme {
   color: var(--tg-theme-primary) !important;
 }
@@ -59,9 +60,9 @@
   --tg-body-font-size: 16px;
   --tg-body-line-height: 1.75;
   --tg-heading-line-height: 1.2;
-  --tg-body-color: #74787C;
+  --tg-body-color: #5d6165; /* v2: contraste WCAG AA */
   --tg-heading-color: #1D3131;
-  --tg-theme-primary: #128982;
+  --tg-theme-primary: #0e7a74;
   --tg-color-dark-theme: #51AEA9;
   --tg-color-white-default: #ffffff;
   /* --tg-color-red-default: #ED1730; */
@@ -12513,7 +12514,7 @@ blockquote .blockquote-card_title:before {
   left: -9999px;
   top: 0;
   z-index: 99999;
-  background: #128982;
+  background: #0e7a74;
   color: #fff;
   padding: 12px 20px;
   font-weight: 600;
@@ -12527,7 +12528,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #128982;
+  outline: 3px solid #0e7a74;
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {

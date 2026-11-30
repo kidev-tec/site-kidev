@@ -15,18 +15,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate HTML (Nu validator)
-        uses: validator/validator-action@v1.0
-        with:
-          files: index.html
+      - name: Validate HTML (Nu Html Checker, imagem pinada)
+        run: |
+          docker run --rm -v "$PWD:/src" ghcr.io/validator/validator:24.10.17 \
+            --exit-zero-always --format text /src/index.html | tee vnu.txt
+          if grep -qE ': (error|fatal):' vnu.txt; then exit 1; fi
+          echo "HTML valid (0 errors)"
 
   lighthouse:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Serve static site
+      - name: Serve static site (gzip, fiel a Pages/CDN)
         run: |
-          python3 -m http.server 8080 &
+          python3 tools/serve.py 8080 &
           sleep 2
       - name: Lighthouse CI
         uses: treosh/lighthouse-ci-action@v12
