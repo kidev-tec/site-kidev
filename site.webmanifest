@@ -1,0 +1,14 @@
+{
+  "name": "KIDEV TEC — Tecnologia em Bertioga",
+  "short_name": "KIDEV",
+  "description": "Suporte de TI, infraestrutura e consultoria para empresas em Bertioga/SP.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F6F7",
+  "theme_color": "#0F2B46",
+  "lang": "pt-BR",
+  "icons": [
+    { "src": "favicon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "favicon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
