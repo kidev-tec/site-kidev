@@ -26,6 +26,7 @@
         animLibs.forEach(function (src) {
             loadScript(src, function () {
                 if (--pending === 0) {
+                    gsap.registerPlugin(ScrollTrigger, SplitText);
                     initTextAnimations();
                 }
             });
