@@ -47,11 +47,27 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo:ital,wght@0,100..900;1,100..900&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" media="print" onload="this.media='all'">
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/css/fontawesome-all.min.css">
-    <link rel="stylesheet" href="assets/css/default.css">
-    <link rel="stylesheet" href="assets/css/style.css">
-    <style>.logo img,.nav-logo img,.footer__logo img,.loader-icon img{height:52px;width:auto}</style>
+    <style>
+/* critical inline (v2.1): acima da dobra sem esperar CSS externo */
+.logo img,.nav-logo img,.footer__logo img,.loader-icon img{height:52px;width:auto}
+body{margin:0;font-family:'Inter',sans-serif;font-size:16px;line-height:1.75;color:#5d6165;background:#F5F6F7}
+h1,h2,h3,h4{font-family:'Exo',serif;color:#1D3131;line-height:1.2;margin:0}
+a{text-decoration:none}
+img{max-width:100%;height:auto}
+.hero-wrapper{position:relative;background-size:cover;background-position:center;min-height:100vh;display:flex;align-items:center}
+section{display:block}
+.container{width:100%;max-width:1400px;margin:0 auto;padding:0 15px}
+</style>
+<link rel="stylesheet" href="assets/css/bootstrap.min.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="assets/css/fontawesome-all.min.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="assets/css/default.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="assets/css/style.css" media="print" onload="this.media='all'">
+    <noscript>
+      <link rel="stylesheet" href="assets/css/bootstrap.min.css">
+      <link rel="stylesheet" href="assets/css/fontawesome-all.min.css">
+      <link rel="stylesheet" href="assets/css/default.css">
+      <link rel="stylesheet" href="assets/css/style.css">
+    </noscript>
 </head>
 <body class="white-bg">
     <a class="skip-link" href="#inicio">Pular para o conteúdo</a>
