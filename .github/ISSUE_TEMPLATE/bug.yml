@@ -1,0 +1,32 @@
+name: bug
+description: Reportar um problema no site
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição
+      description: O que quebrou e onde (seção/âncora do one-page).
+    validations:
+      required: true
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir http://localhost:8080#servicos
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente
+      description: Navegador/OS e viewport (ex. Chrome 130 / Android 390×844).
+    validations:
+      required: true
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Evidência
+      description: Screenshot ou console output (opcional).

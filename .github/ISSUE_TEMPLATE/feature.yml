@@ -1,0 +1,30 @@
+name: feature
+description: Propor melhoria ou novo conteúdo
+labels: ["type:feat"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Problema/objetivo
+      description: Que dor ou oportunidade esta mudança atende.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - area:conteudo
+        - area:perf
+        - area:a11y
+        - area:seo
+        - area:ci
+        - area:infra
+    validations:
+      required: true
