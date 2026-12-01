@@ -8,9 +8,29 @@
         $('#preloader').delay(0).fadeOut();
     };
 
+    
+    // v2 perf: preloader some no DOMContentLoaded (nao espera fonts/imagens pesadas), com fallback.
+    $(function () { preloader(); });
+    setTimeout(preloader, 2500);
+    // v2 perf: AOS/GSAP/ScrollTrigger/SplitText carregados dinamicamente apos o load (FCP).
+    var animLibs = ['assets/js/gsap.min.js', 'assets/js/ScrollTrigger.min.js', 'assets/js/SplitText.min.js'];
+    function loadScript(src, cb) {
+        var el = document.createElement('script');
+        el.src = src; el.defer = true;
+        el.onload = cb || null;
+        document.body.appendChild(el);
+    }
     $(window).on('load', function () {
         preloader();
-        aosAnimation();
+        var pending = animLibs.length;
+        animLibs.forEach(function (src) {
+            loadScript(src, function () {
+                if (--pending === 0) {
+                    gsap.registerPlugin(ScrollTrigger, SplitText);
+                    initTextAnimations();
+                }
+            });
+        });
     });
 
 
@@ -37,11 +57,13 @@
         //Menu Toggle Btn
         $('.mobile-nav-toggler').on('click', function () {
             $('body').addClass('mobile-menu-visible');
+            $('.mobile-nav-toggler button').attr('aria-expanded', 'true');
         });
 
         //Menu Toggle Btn
         $('.tgmobile__menu-backdrop, .tgmobile__menu .close-btn').on('click', function () {
             $('body').removeClass('mobile-menu-visible');
+            $('.mobile-nav-toggler button').attr('aria-expanded', 'false');
         });
     };
 
@@ -145,98 +167,15 @@
     =============================================*/
     $(".menu-tigger").on("click", function () {
         $(".offCanvas__info, .offCanvas__overly").addClass("active");
+        $(this).attr("aria-expanded", "true");
         return false;
     });
     $(".menu-close, .offCanvas__overly").on("click", function () {
         $(".offCanvas__info, .offCanvas__overly").removeClass("active");
+    $(".menu-tigger").attr("aria-expanded", "false");
     });
 
 
-    /*=============================================
-        =          Swiper active              =
-    =============================================*/
-    $('.tg-swiper__slider').each(function () {
-        var thmSwiperSlider = $(this);
-        var settings = $(this).data('swiper-options');
-
-        // Store references to the navigation and pagination elements
-        var prevArrow = thmSwiperSlider.find('.slider-prev');
-        var nextArrow = thmSwiperSlider.find('.slider-next');
-        var paginationEl = thmSwiperSlider.find('.slider-pagination');
-        var customPaginationEl = thmSwiperSlider.find('.slider-pagination2'); // Custom number pagination container
-
-        var autoplayCondition = settings['autoplay'];
-
-        var sliderDefault = {
-            slidesPerView: 1,
-            spaceBetween: settings['spaceBetween'] ? settings['spaceBetween'] : 24,
-            loop: settings['loop'] === false ? false : true,
-            speed: settings['speed'] ? settings['speed'] : 1000,
-            autoplay: autoplayCondition ? autoplayCondition : { delay: 6000, disableOnInteraction: false },
-            navigation: {
-                nextEl: nextArrow.get(0),
-                prevEl: prevArrow.get(0),
-            },
-            pagination: {
-                el: paginationEl.get(0),
-                clickable: true,
-                renderBullet: function (index, className) {
-                    return '<span class="' + className + '" aria-label="Go to Slide ' + (index + 1) + '"></span>';
-                },
-            },
-            on: {
-                init: function () {
-                    updateFractionPagination(this); // Update fraction pagination on init
-                    updateCustomNumberPagination(this, customPaginationEl); // Update custom number pagination on init
-                },
-                slideChange: function () {
-                    updateFractionPagination(this); // Update fraction pagination on slide change
-                    updateCustomNumberPagination(this, customPaginationEl); // Update custom number pagination on slide change
-                }
-            },
-        };
-
-        var options = JSON.parse(thmSwiperSlider.attr('data-swiper-options'));
-        options = $.extend({}, sliderDefault, options);
-        var swiper = new Swiper(thmSwiperSlider.get(0), options); // Assign the swiper variable
-
-        if ($('.slider-area').length > 0) {
-            $('.slider-area').closest(".container").parent().addClass("arrow-wrap");
-        }
-    });
-
-    // Function to update fraction pagination
-    function updateFractionPagination(swiper) {
-        var current = swiper.realIndex + 1; // realIndex gives the current slide
-        var total = swiper.slides.length - swiper.loopedSlides * 2; // Adjust for looped slides
-        var paginationElement = swiper.pagination.el;
-
-        // Update fraction pagination with current/total
-        $(paginationElement).find('.fraction-pagination').html(current + ' / ' + total);
-    }
-
-    // Function to update custom number pagination with leading zeros
-    function updateCustomNumberPagination(swiper, customPaginationEl) {
-        var current = swiper.realIndex + 1; // Get the current slide index
-        var total = swiper.slides.length - swiper.loopedSlides * 0; // Adjust for looped slides
-
-        // Create custom pagination HTML with leading zeros
-        var customPaginationHTML = '';
-        for (var i = 1; i <= total; i++) {
-            var isActive = i === current ? 'active' : ''; // Highlight the current slide
-            var formattedNumber = i.toString().padStart(2, '0'); // Add leading zero
-            customPaginationHTML += `<span class="custom-page ${isActive}" data-slide="${i}">${formattedNumber}</span>`;
-        }
-
-        // Update the custom pagination element
-        customPaginationEl.html(customPaginationHTML);
-
-        // Add click event to custom pagination numbers
-        customPaginationEl.find('.custom-page').on('click', function () {
-            var targetSlide = $(this).data('slide') - 1; // Convert to zero-based index
-            swiper.slideToLoop(targetSlide); // Slide to the target index (adjust for loop)
-        });
-    }
 
     // Function to add animation classes
     function animationProperties() {
@@ -252,40 +191,21 @@
     }
     animationProperties();
 
-    // Add click event handlers for external slider arrows based on data attributes
-    $('[data-slider-prev], [data-slider-next]').on('click', function () {
-        var sliderSelector = $(this).data('slider-prev') || $(this).data('slider-next');
-        var targetSlider = $(sliderSelector);
 
-        if (targetSlider.length) {
-            var swiper = targetSlider[0].swiper;
-
-            if (swiper) {
-                if ($(this).data('slider-prev')) {
-                    swiper.slidePrev();
-                } else {
-                    swiper.slideNext();
-                }
-            }
-        }
-    });
+    /*=============================================
+        =    prefers-reduced-motion guard (a11y) =
+    =============================================*/
+    var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /*=============================================
         =           Aos Active       =
     =============================================*/
-    function aosAnimation() {
-        AOS.init({
-            duration: 1000,
-            mirror: true,
-            once: true,
-            disable: 'mobile',
-        });
-    }
 
     /*=============================================
         =           Gsap text Animation       =
     =============================================*/
-    if ($('.text-anim').length) {
+    function initTextAnimations() {
+    if (!reducedMotion && $('.text-anim').length) {
         let staggerAmount = 0.05,
             translateXValue = 20,
             delayValue = 0.5,
@@ -301,6 +221,7 @@
                 delay: delayValue,
                 x: translateXValue,
                 autoAlpha: 0,
+                immediateRender: false,
                 stagger: staggerAmount,
                 ease: easeType,
                 scrollTrigger: {
@@ -311,7 +232,7 @@
         });
     }
 
-    if ($('.text-anim2').length) {
+    if (!reducedMotion && $('.text-anim2').length) {
         let staggerAmount = 0.03,
             translateXValue = 20,
             delayValue = 0.1,
@@ -325,12 +246,13 @@
                 delay: delayValue,
                 x: translateXValue,
                 autoAlpha: 0,
+                immediateRender: false,
                 stagger: staggerAmount,
                 ease: easeType,
                 scrollTrigger: { trigger: element, start: "top 85%" },
             });
         });
     }
-
-
+    }
+    // initTextAnimations e chamado no load, apos as libs de animacao carregarem.
 })(jQuery);

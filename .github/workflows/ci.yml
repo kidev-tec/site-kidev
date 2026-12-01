@@ -1,0 +1,39 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main, "feat/**"]
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/checks.py
+
+  html:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate HTML (Nu Html Checker, imagem pinada)
+        run: |
+          docker run --rm -v "$PWD:/src" ghcr.io/validator/validator:24.10.17 \
+            --exit-zero-always --format text /src/index.html | tee vnu.txt
+          if grep -qE ': (error|fatal):' vnu.txt; then exit 1; fi
+          echo "HTML valid (0 errors)"
+
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Serve static site (gzip, fiel a Pages/CDN)
+        run: |
+          python3 tools/serve.py 8080 &
+          sleep 2
+      - name: Lighthouse CI
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: http://localhost:8080/
+          configPath: lighthouserc.json
+          uploadArtifacts: true
+          temporaryPublicStorage: true
