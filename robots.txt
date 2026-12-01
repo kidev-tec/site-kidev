@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# Trocar para kidev.tec.br quando o domínio for registrado.
-Sitemap: https://kidev-tec.github.io/site-kidev/sitemap.xml
+# TODO domain: substituir pela URL final após publicação.
+Sitemap: https://kidev.tec.br/sitemap.xml
