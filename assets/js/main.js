@@ -221,6 +221,7 @@
                 delay: delayValue,
                 x: translateXValue,
                 autoAlpha: 0,
+                immediateRender: false,
                 stagger: staggerAmount,
                 ease: easeType,
                 scrollTrigger: {
@@ -245,6 +246,7 @@
                 delay: delayValue,
                 x: translateXValue,
                 autoAlpha: 0,
+                immediateRender: false,
                 stagger: staggerAmount,
                 ease: easeType,
                 scrollTrigger: { trigger: element, start: "top 85%" },
