@@ -121,9 +121,31 @@ if "prefers-reduced-motion" not in js: fail("G8", "main.js sem prefers-reduced-m
 if ":focus-visible" not in css: fail("G8", "style.css sem :focus-visible")
 if "@media (prefers-reduced-motion: reduce)" not in css: fail("G8", "style.css sem media reduced-motion")
 
+# ---------- G9 revisão institucional P0 ----------
+for term in ("marketing", "placeholder_id", "rio da praia"):
+    if term in html.lower(): fail("G9", f"conteúdo legado: {term}")
+for term in ("Atendimento em todo o Brasil", "Consultoria estratégica", "Tecnologia e IA",
+             "Preciso de orientação", "Produtos e projetos", "Conte o que sua empresa precisa"):
+    if term not in html: fail("G9", f"texto obrigatório ausente: {term}")
+section_ids = [a.get("id") for t, a in p.attrs if t == "section"]
+if section_ids != ["inicio", "servicos", "produtos", "sobre", "equipe"]:
+    fail("G9", f"ordem das seções inválida: {section_ids}")
+for area in ("Consultoria estratégica", "Tecnologia e IA"):
+    if html.count(f'data-interest="{area}"') != 2:
+        fail("G9", f"CTAs de interesse incorretos: {area}")
+for url in ("https://agenva.app.br/", "https://pianolouvorja.com.br/", "https://github.com/Piano-Louvor-JA", "https://wa.me/5513997870601"):
+    if url not in p.hrefs: fail("G9", f"link ausente: {url}")
+if "encodeURIComponent(message)" not in html or 'id="consulta-whatsapp"' not in html:
+    fail("G9", "fallback de WhatsApp ausente")
+if ld:
+    try:
+        address = json.loads(ld.group(1)).get("address", {})
+        if any(k in address for k in ("streetAddress", "postalCode")): fail("G9", "endereço público detalhado")
+    except json.JSONDecodeError: pass
+
 # ---------- relatório ----------
 if FAILURES:
     print("FAIL:")
     for f in FAILURES: print(" " + f)
     sys.exit(1)
-print(f"OK: G1-G8 verdes. repo={total}B, assets/img={img_dir}B, imgs={len(p.imgs)}, h1={p.h1}")
+print(f"OK: G1-G9 verdes. repo={total}B, assets/img={img_dir}B, imgs={len(p.imgs)}, h1={p.h1}")
