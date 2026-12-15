@@ -17,7 +17,8 @@ assets/css/         # vendor CSS (Bootstrap 5, Font Awesome 5, Swiper, AOS) + st
 assets/js/          # vendor JS (jQuery, GSAP+ScrollTrigger/SplitText, Swiper, AOS) + main.js
 assets/img/         # apenas imagens referenciadas (7 arquivos + favicons)
 assets/scss/        # source SCSS do template (manutenção)
-tools/checks.py     # gates G1–G8 (stdlib pura)
+tools/checks.py     # gates G1–G10 (stdlib pura)
+tools/test_form.mjs # teste dev-only do núcleo do form (`node tools/test_form.mjs`; não roda no CI, sem package.json)
 docs/adr/           # decisões de arquitetura
 docs/qa/            # evidências de QA (screenshots)
 og-image.png        # 1200×630 para social
@@ -25,19 +26,19 @@ og-image.png        # 1200×630 para social
 
 ## Qualidade
 
-- Local: `python3 tools/checks.py` (G1–G8; exit 0 = verde).
+- Local: `python3 tools/checks.py` (G1–G10; exit 0 = verde). Form: `node tools/test_form.mjs` (Node ≥ 18, opcional).
 - CI (`.github/workflows/ci.yml`): gates + validação HTML + Lighthouse com pisos performance ≥ 85, accessibility ≥ 90, SEO ≥ 95, best-practices ≥ 90 (assertions `error`).
 - Orçamentos duros (G5): repo ≤ 6 MB, `assets/img/` ≤ 3 MB, nenhum arquivo > 400 KB. Trocou uma imagem? Comprima offline ANTES do commit (ver ADR-001).
 
 ## Decisões-chave
 
 - [ADR-001: perf in-place sem build step](docs/adr/001-perf-sem-build-step.md) — compressão é evento único offline; CI só audita.
-- Form: Formspree (action com `PLACEHOLDER_ID` até pendência humana P3).
+- Form: `POST` JSON para a API de leads KIDEV (SPEC-FORM-1 D10). Config = atributo `data-endpoint` do `<form id="consulta-form">` em `index.html` (prod: `https://admin.kidev.tec.br/api/leads`; vazio = só WhatsApp). Staging/preview: adicionar o host em `ENDPOINT_HOSTS` de `assets/js/consulta-form.js` e trocar o `data-endpoint` na branch. Sucesso só com HTTP 201; 400/422 erro de campo; 429 "muitas tentativas"; 5xx/rede/endpoint inválido => fallback WhatsApp com mensagem preparada.
 - og:image em PNG raster (WhatsApp/Facebook não renderizam SVG).
 
 ## Pendências humanas
 
-- **P3**: criar conta Formspree e trocar `PLACEHOLDER_ID` em `index.html`.
+- **FORM**: o backend (`admin.kidev.tec.br/api/leads`, repo `kidev-tec/admin-kidev`, SPEC-FORM-1 PH-1..PH-8) ainda não existe; até lá o form cai no fallback WhatsApp.
 - **P5**: registrar domínio `kidev.tec.br` (canonical/OG/JSON-LD/sitemap/robots com TODO).
 - **P7**: confirmar licença do template Valom (stthemes/Envato).
 - **P9**: branch protection em `main` (admin; exigir job `gates`).

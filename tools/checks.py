@@ -143,9 +143,21 @@ if ld:
         if any(k in address for k in ("streetAddress", "postalCode")): fail("G9", "endereço público detalhado")
     except json.JSONDecodeError: pass
 
+# ---------- G10 form de contato (SPEC-FORM-1 D10) ----------
+if "formspree" in html.lower() or "formspree" in read("assets", "js", "consulta-form.js").lower():
+    fail("G10", "resquício Formspree")
+if 'data-endpoint="https://admin.kidev.tec.br/api/leads"' not in html:
+    fail("G10", "data-endpoint do form ausente/divergente")
+if 'assets/js/consulta-form.js' not in html or 'aria-live="polite"' not in html or 'id="consulta-status"' not in html:
+    fail("G10", "script do form ou região aria-live ausente")
+if "new FormData" in html or "res.status === 201" not in read("assets", "js", "consulta-form.js"):
+    fail("G10", "envio deve ser JSON e sucesso só com 201")
+if html.find("consulta-privacidade") < html.find('aria-label="Enviar mensagem"'):
+    fail("G10", "aviso de privacidade deve ficar abaixo do botão")
+
 # ---------- relatório ----------
 if FAILURES:
     print("FAIL:")
     for f in FAILURES: print(" " + f)
     sys.exit(1)
-print(f"OK: G1-G9 verdes. repo={total}B, assets/img={img_dir}B, imgs={len(p.imgs)}, h1={p.h1}")
+print(f"OK: G1-G10 verdes. repo={total}B, assets/img={img_dir}B, imgs={len(p.imgs)}, h1={p.h1}")
