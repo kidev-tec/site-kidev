@@ -41,7 +41,7 @@ results.append(seed(lambda t: w(t, "index.html", r(t, "index.html").replace('hre
 # G3: img sem width
 results.append(seed(lambda t: w(t, "index.html", r(t, "index.html").replace(' width="410" height="420" loading="lazy" decoding="async">', ' loading="lazy" decoding="async">', 1)), "G3"))
 # G4: referência quebrada
-results.append(seed(lambda t: w(t, "index.html", r(t, "index.html").replace("assets/img/others/about1-1.jpg", "assets/img/others/nao-existe.jpg", 1)), "G4"))
+results.append(seed(lambda t: w(t, "index.html", r(t, "index.html").replace("assets/img/others/about1-1.webp", "assets/img/others/nao-existe.webp", 1)), "G4"))
 # G5: arquivo gigante
 results.append(seed(lambda t: (lambda f: f.truncate(500_000))(open(os.path.join(t, "assets/img/logo/logo-principal.svg"), "ab")), "G5"))
 # G6: og:image não-png
@@ -51,6 +51,8 @@ results.append(seed(lambda t: w(t, "assets/css/style.css", r(t, "assets/css/styl
 # G8: remove reduced-motion do JS
 results.append(seed(lambda t: w(t, "assets/js/main.js", r(t, "assets/js/main.js").replace("prefers-reduced-motion", "no-reduced-motion")), "G8"))
 
+# G9: remove posicionamento nacional e introduz oferta obsoleta
+results.append(seed(lambda t: w(t, "index.html", r(t, "index.html").replace("Tecnologia e IA", "Marketing Digital", 1)), "G9"))
 shutil.rmtree(base, ignore_errors=True)
 ok = all(results)
 print("SELF-TEST", "PASS" if ok else "FAIL", f"({sum(results)}/{len(results)})")

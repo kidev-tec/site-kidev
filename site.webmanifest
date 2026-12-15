@@ -1,14 +1,24 @@
 {
-  "name": "KIDEV TEC — Tecnologia em Bertioga",
+  "name": "Kidev Tec | Consultoria estratégica e tecnologia com IA",
   "short_name": "KIDEV",
-  "description": "Suporte de TI, infraestrutura e consultoria para empresas em Bertioga/SP.",
+  "description": "Consultoria estratégica em Bertioga (SP) com atendimento em todo o Brasil para estruturar empresas e desenvolver equipes. Criamos sites, aplicativos, sistemas sob medida e automações com IA.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F5F6F7",
   "theme_color": "#0F2B46",
   "lang": "pt-BR",
   "icons": [
-    { "src": "favicon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "favicon-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
