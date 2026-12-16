@@ -59,12 +59,25 @@ Nomes em `server/.env.example`. Valores:
 |---|---|
 | `SMTP_PASS` | **PH-3** (Ezequias): rotacionar a senha de `noreply@` ANTES de usar; foi colada em chat. Só via secret. |
 | `ADMIN_USERS`, `SESSION_SECRET`, `IP_HASH_SALT` | **PH-7** (Rafael): `node scripts/hash-password.js '<senha>'` gera o hash scrypt; `SESSION_SECRET`/`IP_HASH_SALT` = `openssl rand -hex 32`. Valores nunca no repo. |
-| `ALLOWED_ORIGINS` | domínios do site; previews de PR só se **PH-6** decidir. |
+| `ALLOWED_ORIGINS` | domínios do SITE público (CORS de `POST /api/leads`); previews de PR só se **PH-6** decidir. **Não** autoriza o painel. |
+| `ADMIN_ORIGINS` | origem(ns) do PAINEL (`https://admin.kidev.tec.br`, default). Valida `Origin` das mutações (`status`, `resend`, logout). Separada do CORS público: nunca colocar o domínio do site aqui nem o do painel em `ALLOWED_ORIGINS`. |
+| `TRUST_PROXY` | `cloudflare` atrás do Tunnel. **Pré-condição**: sem isso o rate limit e o `ip_hash` veem só o IP do proxy. Exigir TLS na saída SMTP (`SMTP_PORT` 465/587 com STARTTLS). |
 | `DB_PATH` | `/data/leads.db` |
 
 ## 6. Retenção LGPD (AC-17)
 
-- Job diário in-process (`src/retention.js`): roda no boot e a cada 24h; apaga leads com `created_at` **> 12 meses** e `status ∈ {NEW, LOST, SPAM}`. `CONTACTED`/`QUALIFIED`/`WON` não são apagados automaticamente (WON = prazo contratual).
+- Job diário in-process (`src/retention.js`): roda no boot e a cada 24h; apaga leads com `created_at` **> 12 meses** e `status ∈ {NEW, LOST, SPAM}` (AC-17). Borda de calendário: o limite é "mesmo dia/hora de 12 meses atrás", com clamp ao último dia do mês (29/02/2024 → 28/02/2023).
+- **Ciclo de vida por status (política operacional, a validar em PH-5):**
+
+| Status | Expira sozinho? | Regra |
+|---|---|---|
+| `NEW`, `LOST`, `SPAM` | sim, 12 meses | job diário |
+| `CONTACTED`, `QUALIFIED` | **não** | contato em andamento: o operador DEVE promover a `WON`, marcar `LOST` ou eliminar via `erase-lead.js` ao encerrar; revisão manual trimestral dos que passam de 12 meses |
+| `WON` | **não** | mantido pelo prazo contratual; ao fim dele, eliminar por `erase-lead.js` |
+
+- **Cópias:** backups `VACUUM INTO` seguem poda de 30 dias (§4). Notificações SMTP (e-mail com o conteúdo do lead enviado a `LEADS_NOTIFY_TO`) vivem na caixa de entrada da equipe e **não** são alcançadas pelo job: eliminar manualmente ao atender pedido do titular ou ao expirar o prazo.
+- **Base antiabuso:** só o `ip_hash` (HMAC, IP cru nunca armazenado) cobre o legítimo interesse (Art. 7º, IX); acompanha a linha do lead e some com ela.
+- O aviso público (`index.html`) afirma "até 12 meses **para contatos sem andamento**" e remete a `comercial@kidev.tec.br` para os demais. **PH-5 (jurídico) continua pendente: o texto é proposta, não validado.**
 - Falha do job é logada (`id:"retention"`, sem PII) e não derruba o serviço.
 
 ## 7. Runbook — direito de eliminação/acesso do titular

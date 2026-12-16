@@ -55,6 +55,7 @@ ${rows}
 </form>
 ${table}
 <nav aria-label="Paginação">${prev} <span>Página ${esc(page)} de ${esc(pages)}</span> ${next}</nav>
+<p id="erro" role="alert" hidden></p>
 <button type="button" id="sair" data-csrf="${esc(csrf)}">Sair</button>
 <script src="/admin/login.js"></script>`);
 }

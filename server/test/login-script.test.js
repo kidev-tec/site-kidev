@@ -12,12 +12,12 @@ function el(extra = {}) {
   return { handlers, addEventListener: (t, fn) => { handlers[t] = fn; }, ...extra };
 }
 
-function run({ withForm = true, withSair = true, fetchImpl } = {}) {
+function run({ withForm = true, withSair = true, withErro = true, fetchImpl } = {}) {
   const calls = [];
   const form = withForm ? el({ email: { value: 'a@b.c' }, password: { value: 'pw' } }) : null;
   const erro = el({ textContent: '', hidden: true });
   const sair = withSair ? el({ dataset: { csrf: 'tok-csrf' } }) : null;
-  const byId = { login: form, erro, sair };
+  const byId = { login: form, erro: withErro ? erro : null, sair };
   const location = { href: '/admin/login' };
   const ctx = vm.createContext({
     document: { getElementById: (id) => byId[id] ?? null },
@@ -84,4 +84,21 @@ test('login.js: logout faz POST com x-csrf-token, sem body, e volta para /admin/
 test('login.js: página sem #login nem #sair não registra handlers nem chama fetch', () => {
   const { calls } = run({ withForm: false, withSair: false, fetchImpl: () => assert.fail('fetch não deve ser chamado') });
   assert.equal(calls.length, 0);
+});
+
+test('F1 login.js: logout recusado (403) NÃO redireciona nem declara êxito; mostra erro', async () => {
+  const { sair, location, calls, erro } = run({ withForm: false, fetchImpl: () => resp(403) });
+  location.href = '/admin/leads';
+  await sair.handlers.click();
+  assert.equal(calls.length, 1);
+  assert.equal(location.href, '/admin/leads');
+  assert.equal(erro.hidden, false);
+  assert.equal(erro.textContent, 'Não foi possível sair agora. Tente novamente.');
+});
+
+test('F1 login.js: logout recusado sem #erro na página não lança nem redireciona', async () => {
+  const { sair, location } = run({ withForm: false, withErro: false, fetchImpl: () => resp(403) });
+  location.href = '/admin/leads';
+  await sair.handlers.click();
+  assert.equal(location.href, '/admin/leads');
 });

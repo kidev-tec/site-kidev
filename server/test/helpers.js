@@ -1,10 +1,11 @@
 import { makeApp } from '../src/app.js';
 
-export const ORIGIN = 'https://kidev.tec.br';
+export const ORIGIN = 'https://kidev.tec.br'; // CORS público do formulário
+export const ADMIN_ORIGIN = 'https://admin.kidev.tec.br'; // origem do painel (config.adminOrigins)
 export const VALID = { nome: 'Maria Souza', email: 'maria@exemplo.com', servico: 'Tecnologia e IA', mensagem: 'Quero uma proposta para automatizar o atendimento.' };
 
 export const baseConfig = (over = {}) => ({
-  port: 0, dbPath: ':memory:', allowedOrigins: [ORIGIN, 'https://www.kidev.tec.br'], trustProxy: '',
+  port: 0, dbPath: ':memory:', allowedOrigins: [ORIGIN, 'https://www.kidev.tec.br'], adminOrigins: [ADMIN_ORIGIN], trustProxy: '',
   smtp: { host: 'h', port: 587, user: 'u', pass: 'p', from: 'noreply@kidev.tec.br' }, notifyTo: 'x@kidev.tec.br',
   adminUsers: '{}', sessionSecret: 's', ipHashSalt: 'salt-de-teste', ...over,
 });
