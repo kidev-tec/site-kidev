@@ -1,0 +1,16 @@
+{
+  "name": "kidev-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "KIDEV leads backend (node:http + node:sqlite). Separate from the static site at repo root.",
+  "engines": { "node": ">=22.23.0 <23" },
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=100 --test-coverage-branches=100 --test-coverage-functions=100 --test-coverage-include='src/**' 'test/**/*.test.js'",
+    "lint": "node scripts/lint.js"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.7"
+  }
+}
