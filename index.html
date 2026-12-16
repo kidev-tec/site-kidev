@@ -81,7 +81,7 @@
         <div class="tg-header__middle d-lg-block d-none"><div class="container"><div class="row"><div class="col-12"><div class="tgmenu__wrap"><nav class="tgmenu__nav" aria-label="Menu principal"><div class="logo"><a href="#inicio"><img src="assets/img/logo/logo-principal.svg" width="500" height="500" alt="KIDEV TEC"></a></div><div class="info-card-wrap"><div class="info-card"><div class="info-card_icon"><i class="fas fa-phone-alt"></i></div><div class="info-card_content"><p class="info-card_text">Telefone</p><a href="tel:+5513997870601" class="info-card_link">(+55) 13 99787-0601</a></div></div><div class="info-card"><div class="info-card_icon"><i class="fas fa-envelope"></i></div><div class="info-card_content"><p class="info-card_text">Comercial</p><a href="mailto:comercial@kidev.tec.br" class="info-card_link">comercial@kidev.tec.br</a></div></div></div></nav></div></div></div></div></div>
         <div id="sticky-header" class="tg-header__area tg-header__area-two"><div class="container"><div class="row"><div class="col-12"><div class="tgmenu__wrap"><nav class="tgmenu__nav" aria-label="Menu principal (fixo)"><div class="logo sticky-logo"><a href="#inicio"><img src="assets/img/logo/logo-principal.svg" width="500" height="500" alt="KIDEV TEC"></a></div><div class="tgmenu__navbar-wrap tgmenu__main-menu d-none d-lg-flex"><ul class="navigation"><li class="active"><a href="#inicio">Início</a></li><li><a href="#servicos">Serviços</a></li><li><a href="#produtos">Produtos e projetos</a></li><li><a href="#sobre">Sobre</a></li><li><a href="#equipe">Equipe</a></li><li><a href="#contato">Contato</a></li></ul></div><div class="tgmenu__action d-none d-lg-block"><button type="button" class="btn btn-two menu-tigger" aria-label="Falar com a Kidev" aria-expanded="false" aria-controls="offcanvas-info"><span class="btn-text" data-text="Falar com a Kidev"></span></button></div><div class="mobile-nav-toggler d-lg-none d-inline-flex"><button type="button" class="sidebar-btn" aria-label="Abrir menu" aria-expanded="false"><span class="line"></span><span class="line"></span><span class="line"></span></button></div></nav></div></div></div></div></div>
         <div class="tgmobile__menu"><nav class="tgmobile__menu-box" aria-label="Menu mobile"><div class="close-btn"><i class="fas fa-times"></i></div><div class="nav-logo"><a href="#inicio"><img src="assets/img/logo/logo-principal.svg" width="500" height="500" alt="KIDEV TEC"></a></div><div class="tgmobile__menu-outer"></div><div class="tgmobile__menu-bottom"><div class="contact-info"><ul class="list-wrap"><li>Email: <a href="mailto:comercial@kidev.tec.br">comercial@kidev.tec.br</a></li><li>Telefone: <a href="tel:+5513997870601">(+55) 13 99787-0601</a></li><li><a href="https://wa.me/5513997870601" target="_blank" rel="noopener">WhatsApp</a></li></ul></div></div></nav></div><div class="tgmobile__menu-backdrop"></div>
-        <div class="offCanvas__info" id="offcanvas-info"><div class="offCanvas__close-icon menu-close"><button aria-label="Fechar"><i class="fas fa-times"></i></button></div><div class="appointment-wrap2"><div class="row justify-content-end"><div class="col-lg-8"><div class="appointment-form-wrap"><div class="section__title mb-30"><h4 class="title">Conte o que sua empresa precisa</h4></div><!-- Configurar data-endpoint com a URL HTTPS real do Formspree após validar a caixa comercial. Sem endpoint, oferecer WhatsApp com mensagem preparada, sem simular envio. --><form id="consulta-form" data-endpoint="" method="POST" class="appointment__form"><input type="hidden" name="_subject" value="Novo contato pelo site KIDEV TEC"><div class="visually-hidden" aria-hidden="true"><label>Não preencha este campo<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div><div class="row gy-20"><div class="col-xl-6"><div class="form-group"><label for="nome">Nome</label><input required type="text" class="form-control style-border3" name="nome" id="nome" placeholder="Seu nome" autocomplete="name"></div></div><div class="col-xl-6"><div class="form-group"><label for="email">E-mail</label><input required type="email" class="form-control style-border3" name="email" id="email" placeholder="seu@email.com" autocomplete="email"></div></div><div class="col-12"><div class="form-group"><label for="servico">Área de interesse</label><select required name="servico" id="servico" class="form-select style-border3"><option value="" selected>Selecione a área de interesse</option><option value="Consultoria estratégica">Consultoria estratégica</option><option value="Tecnologia e IA">Tecnologia e IA</option><option value="Preciso de orientação">Preciso de orientação</option></select></div></div><div class="col-12"><div class="form-group"><label for="mensagem">Mensagem</label><textarea required name="mensagem" placeholder="Como podemos ajudar?" id="mensagem" class="form-control style-border3"></textarea></div></div></div><p id="consulta-status" class="mt-3" role="status" aria-live="polite"></p><button type="submit" class="btn mt-30" aria-label="Enviar mensagem" disabled><span class="btn-text" data-text="Enviar mensagem"></span></button><p class="mt-3"><a id="consulta-whatsapp" href="https://wa.me/5513997870601" target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp</a></p><noscript><p>Use o WhatsApp para enviar sua mensagem.</p></noscript></form></div></div></div></div></div><div class="offCanvas__overly"></div>
+        <div class="offCanvas__info" id="offcanvas-info"><div class="offCanvas__close-icon menu-close"><button aria-label="Fechar"><i class="fas fa-times"></i></button></div><div class="appointment-wrap2"><div class="row justify-content-end"><div class="col-lg-8"><div class="appointment-form-wrap"><div class="section__title mb-30"><h4 class="title">Conte o que sua empresa precisa</h4></div><!-- data-endpoint = API de leads KIDEV (SPEC-FORM-1 D10; allowlist em assets/js/consulta-form.js). Vazio/inválido: só WhatsApp com mensagem preparada, sem simular envio. --><form id="consulta-form" data-endpoint="https://admin.kidev.tec.br/api/leads" method="POST" class="appointment__form"><div class="visually-hidden" aria-hidden="true"><label>Não preencha este campo<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div><div class="row gy-20"><div class="col-xl-6"><div class="form-group"><label for="nome">Nome</label><input required type="text" class="form-control style-border3" name="nome" id="nome" placeholder="Seu nome" autocomplete="name"></div></div><div class="col-xl-6"><div class="form-group"><label for="email">E-mail</label><input required type="email" class="form-control style-border3" name="email" id="email" placeholder="seu@email.com" autocomplete="email"></div></div><div class="col-12"><div class="form-group"><label for="servico">Área de interesse</label><select required name="servico" id="servico" class="form-select style-border3"><option value="" selected>Selecione a área de interesse</option><option value="Consultoria estratégica">Consultoria estratégica</option><option value="Tecnologia e IA">Tecnologia e IA</option><option value="Preciso de orientação">Preciso de orientação</option></select></div></div><div class="col-12"><div class="form-group"><label for="mensagem">Mensagem</label><textarea required name="mensagem" placeholder="Como podemos ajudar?" id="mensagem" class="form-control style-border3"></textarea></div></div></div><p id="consulta-status" class="mt-3" role="status" aria-live="polite"></p><button type="submit" class="btn mt-30" aria-label="Enviar mensagem" disabled><span class="btn-text" data-text="Enviar mensagem"></span></button><p class="mt-3 small" id="consulta-privacidade">Usamos seu nome, e-mail e mensagem só para responder ao seu contato (LGPD, art. 7º, V). Guardamos por até 12 meses os contatos sem andamento; se a conversa virar proposta ou contrato, mantemos o necessário pelo prazo dessa relação. Seu IP é guardado só como código irreversível, para evitar abuso (art. 7º, IX). Para acessar ou apagar seus dados: <a href="mailto:comercial@kidev.tec.br">comercial@kidev.tec.br</a>.</p><p class="mt-3"><a id="consulta-whatsapp" href="https://wa.me/5513997870601" target="_blank" rel="noopener noreferrer">Falar pelo WhatsApp</a></p><noscript><p>Use o WhatsApp para enviar sua mensagem.</p></noscript></form></div></div></div></div></div><div class="offCanvas__overly"></div>
     </header>
     <main class="fix">
         <section id="inicio" class="hero-wrapper hero-1 hero-art">
@@ -98,53 +98,66 @@
     <script src="assets/js/vendor/jquery-3.7.1.min.js" defer></script>
     <script src="assets/js/hero-network.js" defer></script>
     <script src="assets/js/main.js" defer></script>
-    <script>
-    (() => {
+    <script src="assets/js/consulta-form.js" defer></script>
+    <script defer>
+    document.addEventListener('DOMContentLoaded', () => {
       const form = document.getElementById('consulta-form');
       const status = document.getElementById('consulta-status');
       const whatsapp = document.getElementById('consulta-whatsapp');
       const submit = form.querySelector('button[type="submit"]');
       const whatsappBase = 'https://wa.me/5513997870601';
       const resetFallback = () => { whatsapp.href = whatsappBase; };
+      const syncSubmit = () => { submit.disabled = !form.checkValidity(); };
       document.querySelectorAll('.menu-tigger').forEach(button => {
         button.addEventListener('click', () => {
           form.elements.servico.value = button.dataset.interest || '';
           status.textContent = '';
           resetFallback();
+          syncSubmit();
         });
       });
-      form.addEventListener('input', resetFallback);
+      form.addEventListener('input', () => { resetFallback(); syncSubmit(); });
+      form.addEventListener('change', syncSubmit);
       form.addEventListener('submit', async event => {
         event.preventDefault();
         if (!form.checkValidity()) { form.reportValidity(); return; }
-        if (form.elements._gotcha.value) return;
-        const message = [
-          'Olá, Kidev Tec! Gostaria de conversar sobre um projeto.',
-          'Nome: ' + form.elements.nome.value,
-          'E-mail: ' + form.elements.email.value,
-          'Área de interesse: ' + form.elements.servico.value,
-          'Mensagem: ' + form.elements.mensagem.value
-        ].join('\n');
-        const offerWhatsApp = () => {
-          whatsapp.href = whatsappBase + '?text=' + encodeURIComponent(message);
-          status.textContent = 'O envio direto está indisponível. Sua mensagem está preparada: clique em Falar pelo WhatsApp e confirme o envio por lá.';
+        const data = {
+          nome: form.elements.nome.value.trim(),
+          email: form.elements.email.value.trim(),
+          servico: form.elements.servico.value,
+          mensagem: form.elements.mensagem.value.trim(),
+          _gotcha: form.elements._gotcha.value
         };
-        const endpoint = form.dataset.endpoint;
-        if (!endpoint || !/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(endpoint)) { offerWhatsApp(); return; }
+        const offerWhatsApp = (prefix) => {
+          const message = [
+            'Olá, Kidev Tec! Gostaria de conversar sobre um projeto.',
+            'Nome: ' + data.nome,
+            'E-mail: ' + data.email,
+            'Área de interesse: ' + data.servico,
+            'Mensagem: ' + data.mensagem
+          ].join('\n');
+          whatsapp.href = whatsappBase + '?text=' + encodeURIComponent(message);
+          status.textContent = prefix + 'Sua mensagem está preparada: clique em Falar pelo WhatsApp e confirme o envio por lá.';
+        };
         submit.disabled = true;
         status.textContent = 'Enviando mensagem…';
-        try {
-          const response = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-          if (!response.ok) throw new Error('Formspree indisponível');
+        const result = await window.KidevForm.submitLead({ endpoint: form.dataset.endpoint, data, fetchImpl: window.fetch.bind(window) });
+        if (result.kind === 'success') {
           form.reset();
           resetFallback();
           status.textContent = 'Mensagem enviada. Em breve a Kidev Tec entrará em contato.';
-        } catch (error) {
-          offerWhatsApp();
-        } finally { submit.disabled = false; }
+        } else if (result.kind === 'field-error' || result.kind === 'rate-limit') {
+          status.textContent = result.message;
+          syncSubmit();
+        } else if (result.kind === 'ignored') {
+          status.textContent = '';
+        } else {
+          offerWhatsApp('O envio direto está indisponível. ');
+        }
+        syncSubmit();
       });
-      submit.disabled = false;
-    })();
+      syncSubmit();
+    });
     </script>
 </body>
 </html>

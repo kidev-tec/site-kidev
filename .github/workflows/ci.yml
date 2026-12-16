@@ -10,6 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/checks.py
+      - run: node tools/test_form.mjs # AC-21: contrato 400/201 do form no CI (mesmo arquivo servido ao browser)
 
   html:
     runs-on: ubuntu-latest
