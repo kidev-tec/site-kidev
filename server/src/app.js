@@ -7,6 +7,7 @@ import { makeRateLimiter } from './ratelimit.js';
 import { makeLeadsHandlers } from './leads.js';
 import { makeMailer } from './mailer.js';
 import { makeWorker } from './worker.js';
+import { makeRetention } from './retention.js';
 import { makeSessions } from './session.js';
 import { makeAuthHandlers } from './auth.js';
 import { mountAdmin } from './admin.js';
@@ -31,6 +32,7 @@ export function makeApp(config, { logSink, now, mailer, timers, startWorker = tr
     db, mailer: mailer ?? makeMailer({ smtp: config.smtp, notifyTo: config.notifyTo }), now,
     onError: (e) => log.error('worker', e), ...timers,
   });
+  const retention = makeRetention({ db, now, onError: (e) => log.error('retention', e), ...timers });
   let currentId = '';
   const router = makeRouter({ onError: (e) => log.error(currentId, e) });
   router.add('GET', '/health', async () => ({ status: 200, json: { ok: true } }));
@@ -55,8 +57,8 @@ export function makeApp(config, { logSink, now, mailer, timers, startWorker = tr
   });
 
   return {
-    db, worker, authGuard: auth.guard,
-    listen: (port) => new Promise((resolve) => server.listen(port, () => { if (startWorker) worker.start(); resolve(server.address().port); })),
-    close: () => new Promise((resolve) => { worker.stop(); server.close(() => { db.close(); resolve(); }); server.closeAllConnections(); }),
+    db, worker, retention, authGuard: auth.guard,
+    listen: (port) => new Promise((resolve) => server.listen(port, () => { if (startWorker) { worker.start(); retention.start(); } resolve(server.address().port); })),
+    close: () => new Promise((resolve) => { worker.stop(); retention.stop(); server.close(() => { db.close(); resolve(); }); server.closeAllConnections(); }),
   };
 }
