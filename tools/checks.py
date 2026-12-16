@@ -78,6 +78,7 @@ for ref in p.srcs + [a["href"] for t, a in p.attrs if t == "link" and "href" in 
 total = 0; img_dir = 0
 for dirpath, _, files in os.walk(ROOT):
     if os.sep + ".git" + os.sep in dirpath + os.sep: continue
+    if os.path.join(ROOT, "server") + os.sep in dirpath + os.sep: continue  # ADDENDUM v1.0.1: G5 = raiz estatica; server/ tem orcamento proprio
     for fn in files:
         fp = os.path.join(dirpath, fn); sz = os.path.getsize(fp)
         total += sz
