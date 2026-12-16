@@ -7,6 +7,8 @@ import { makeRateLimiter } from './ratelimit.js';
 import { makeLeadsHandlers } from './leads.js';
 import { makeMailer } from './mailer.js';
 import { makeWorker } from './worker.js';
+import { makeSessions } from './session.js';
+import { makeAuthHandlers } from './auth.js';
 
 // Lê o body respeitando o teto; devolve null se exceder (nunca bufferiza além do teto).
 function readBody(req, max) {
@@ -33,6 +35,10 @@ export function makeApp(config, { logSink, now, mailer, timers, startWorker = tr
   router.add('GET', '/health', async () => ({ status: 200, json: { ok: true } }));
   router.add('OPTIONS', '/api/leads', leads.options);
   router.add('POST', '/api/leads', leads.post);
+  const sessions = makeSessions({ secret: config.sessionSecret, now });
+  const auth = makeAuthHandlers({ config, db, now, sessions });
+  router.add('POST', '/api/admin/login', auth.login);
+  router.add('POST', '/api/admin/logout', auth.logout);
 
   const server = createServer(async (req, nodeRes) => {
     const t0 = Date.now();
@@ -47,7 +53,7 @@ export function makeApp(config, { logSink, now, mailer, timers, startWorker = tr
   });
 
   return {
-    db, worker,
+    db, worker, authGuard: auth.guard,
     listen: (port) => new Promise((resolve) => server.listen(port, () => { if (startWorker) worker.start(); resolve(server.address().port); })),
     close: () => new Promise((resolve) => { worker.stop(); server.close(() => { db.close(); resolve(); }); server.closeAllConnections(); }),
   };
