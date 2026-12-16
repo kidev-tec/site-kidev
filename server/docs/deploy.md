@@ -61,7 +61,7 @@ Nomes em `server/.env.example`. Valores:
 | `ADMIN_USERS`, `SESSION_SECRET`, `IP_HASH_SALT` | **PH-7** (Rafael): `node scripts/hash-password.js '<senha>'` gera o hash scrypt; `SESSION_SECRET`/`IP_HASH_SALT` = `openssl rand -hex 32`. Valores nunca no repo. |
 | `ALLOWED_ORIGINS` | domínios do SITE público (CORS de `POST /api/leads`); previews de PR só se **PH-6** decidir. **Não** autoriza o painel. |
 | `ADMIN_ORIGINS` | origem(ns) do PAINEL (`https://admin.kidev.tec.br`, default). Valida `Origin` das mutações (`status`, `resend`, logout). Separada do CORS público: nunca colocar o domínio do site aqui nem o do painel em `ALLOWED_ORIGINS`. |
-| `TRUST_PROXY` | `cloudflare` atrás do Tunnel. **Pré-condição**: sem isso o rate limit e o `ip_hash` veem só o IP do proxy. Exigir TLS na saída SMTP (`SMTP_PORT` 465/587 com STARTTLS). |
+| `TRUST_PROXY` | `cloudflare` atrás do Tunnel. **Pré-condição**: sem isso o rate limit e o `ip_hash` veem só o IP do proxy. TLS na saída SMTP é **imposto pelo código** (`src/mailer.js`): `SMTP_PORT=465` = TLS implícito; qualquer outra porta (587) = STARTTLS obrigatório, sem downgrade para texto puro; certificado sempre validado. |
 | `DB_PATH` | `/data/leads.db` |
 
 ## 6. Retenção LGPD (AC-17)

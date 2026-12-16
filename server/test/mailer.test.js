@@ -22,7 +22,7 @@ test('AC-03 send: entrega ao transport e resolve', async () => {
   await mailer.send(LEAD);
   assert.equal(sent.length, 1);
   assert.equal(sent[0].replyTo, 'maria@exemplo.com');
-  assert.deepEqual(cfg[0], { host: 'h', port: 587, auth: { user: 'u', pass: 'secret-pass' } });
+  assert.deepEqual(cfg[0], { host: 'h', port: 587, secure: false, requireTLS: true, tls: { rejectUnauthorized: true }, auth: { user: 'u', pass: 'secret-pass' } });
 });
 
 test('send: propaga falha do transport; transport criado uma vez (lazy)', async () => {
@@ -36,4 +36,32 @@ test('send: propaga falha do transport; transport criado uma vez (lazy)', async 
 test('send: default createTransport é o do nodemailer (sem rede ao construir)', () => {
   const mailer = makeMailer({ smtp: SMTP, notifyTo: 'x' });
   assert.equal(typeof mailer.send, 'function');
+});
+
+const cfgFor = (port) => {
+  let c;
+  makeMailer({ smtp: { ...SMTP, port }, notifyTo: 'x', createTransport: (o) => { c = o; return { sendMail: async () => {} }; } }).send(LEAD);
+  return c;
+};
+
+test('F5R2 TLS: 465 = TLS implícito (secure), sem STARTTLS opcional', () => {
+  const c = cfgFor(465);
+  assert.equal(c.secure, true);
+  assert.equal(c.tls.rejectUnauthorized, true);
+});
+
+test('F5R2 TLS: 587 = STARTTLS obrigatório (requireTLS) — nunca cai p/ texto puro', () => {
+  const c = cfgFor(587);
+  assert.equal(c.secure, false);
+  assert.equal(c.requireTLS, true);
+  assert.equal(c.tls.rejectUnauthorized, true);
+});
+
+test('F5R2 TLS: porta não-padrão também exige TLS e valida certificado; nunca ignoreTLS/rejectUnauthorized=false', () => {
+  for (const port of [25, 2525, 8025]) {
+    const c = cfgFor(port);
+    assert.equal(c.requireTLS, true);
+    assert.equal(c.tls.rejectUnauthorized, true);
+    assert.equal(c.ignoreTLS, undefined);
+  }
 });
