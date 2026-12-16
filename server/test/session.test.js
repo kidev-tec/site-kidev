@@ -40,6 +40,15 @@ test('payload sem campos obrigatórios rejeitado', () => {
   assert.equal(s.verify(`${p}.${sig2}`), null);
 });
 
+test('sessão VÁLIDA pouco antes da borda do TTL ainda autentica (mutante 7h morre)', () => {
+  let t = Date.parse('2026-12-16T12:00:00Z');
+  const now = () => new Date(t);
+  const s = makeSessions({ secret: 'k', now });
+  const { token } = s.create('u@x.com');
+  t += 8 * 3600_000 - 1_000; // TTL menos 1s: ainda válida
+  assert.ok(s.verify(token), 'deve autenticar 1s antes da borda de 8h');
+});
+
 test('sessão expirada é rejeitada (TTL 8h)', () => {
   let t = Date.parse('2026-12-16T12:00:00Z');
   const now = () => new Date(t);

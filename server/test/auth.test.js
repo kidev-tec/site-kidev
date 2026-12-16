@@ -7,13 +7,13 @@ import { hashPassword } from '../src/password.js';
 const EMAIL = 'ezequias@kidev.tec.br';
 const PASS = 'senhaforte-1';
 
-const setup = (adminUsers) => {
+const setup = (adminUsers, extra = {}) => {
   const db = openDb(':memory:');
   const config = {
     allowedOrigins: ['https://kidev.tec.br'], trustProxy: '', adminUsers,
     sessionSecret: 'segredo-de-teste',
   };
-  const auth = makeAuthHandlers({ config, db });
+  const auth = makeAuthHandlers({ config, db, ...extra });
   return { db, auth, config };
 };
 
@@ -112,6 +112,20 @@ test('logout revoga a sessão server-side e limpa o cookie', async () => {
 
   // addendum §A: token roubado após logout não autentica mais
   assert.equal(auth.valid(token), null);
+  db.close();
+});
+
+test('revogação na borda: iat == revoked_at também revoga (mutante <= → < morre)', async () => {
+  // Relógio CONGELADO: login e logout no MESMO instante => iat == revoked_at.
+  // Com `<=` (código real) a sessão é revogada; com `<` (mutante) ela sobreviveria.
+  const T = '2026-12-16T12:00:00.000Z';
+  const { db, auth } = setup(adminUsers(), { now: () => new Date(T) });
+  const login = await auth.login({ req: req({ body: { email: EMAIL, password: PASS } }) });
+  const token = login.headers['set-cookie'].split(';')[0].replace('session=', '');
+  const csrf = login.json.csrf;
+  const out = await auth.logout({ req: req({ method: 'POST', url: '/api/admin/logout', headers: { cookie: `session=${token}`, origin: 'https://kidev.tec.br', 'x-csrf-token': csrf } }) });
+  assert.equal(out.status, 204);
+  assert.equal(auth.valid(token), null, 'iat == revoked_at deve revogar (borda inclusiva)');
   db.close();
 });
 

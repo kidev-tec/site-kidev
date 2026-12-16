@@ -1,0 +1,11 @@
+node_modules
+test
+docs
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+Dockerfile
+.dockerignore
