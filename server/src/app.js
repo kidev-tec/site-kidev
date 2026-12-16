@@ -9,6 +9,7 @@ import { makeMailer } from './mailer.js';
 import { makeWorker } from './worker.js';
 import { makeSessions } from './session.js';
 import { makeAuthHandlers } from './auth.js';
+import { mountAdmin } from './admin.js';
 
 // Lê o body respeitando o teto; devolve null se exceder (nunca bufferiza além do teto).
 function readBody(req, max) {
@@ -39,6 +40,7 @@ export function makeApp(config, { logSink, now, mailer, timers, startWorker = tr
   const auth = makeAuthHandlers({ config, db, now, sessions });
   router.add('POST', '/api/admin/login', auth.login);
   router.add('POST', '/api/admin/logout', auth.logout);
+  mountAdmin({ router, db, config, now, sessions, auth });
 
   const server = createServer(async (req, nodeRes) => {
     const t0 = Date.now();
