@@ -17,7 +17,11 @@
   }
 
   function fieldError(body) {
-    var fields = body && body.fields && typeof body.fields === 'object' ? Object.keys(body.fields).filter(function (k) { return LABELS[k]; }) : [];
+    // Contrato real do backend (server/src/leads.js): 400 {"error":"validation","fields":["mensagem"]} — ARRAY de nomes.
+    // Objeto campo->mensagem também aceito (tolerância), mas o backend KIDEV envia array.
+    var raw = body && body.fields;
+    var keys = Array.isArray(raw) ? raw : (raw && typeof raw === 'object' ? Object.keys(raw) : []);
+    var fields = keys.filter(function (k) { return LABELS[k]; });
     var message = fields.length
       ? 'Confira o(s) campo(s): ' + fields.map(function (k) { return LABELS[k]; }).join(', ') + '.'
       : 'Confira os dados informados e tente novamente.';

@@ -38,7 +38,7 @@ og-image.png        # 1200×630 para social
 
 ## Pendências humanas
 
-- **FORM**: o backend (`admin.kidev.tec.br/api/leads`, repo `kidev-tec/admin-kidev`, SPEC-FORM-1 PH-1..PH-8) ainda não existe; até lá o form cai no fallback WhatsApp.
+- **FORM**: o backend existe e vive neste repo em `server/` (rotas `/api/leads` e painel `/admin`, SPEC-FORM-1); o form envia para `admin.kidev.tec.br/api/leads` (allowlist em `assets/js/consulta-form.js`) e cai no fallback WhatsApp se o endpoint não responder.
 - **P5**: registrar domínio `kidev.tec.br` (canonical/OG/JSON-LD/sitemap/robots com TODO).
 - **P7**: confirmar licença do template Valom (stthemes/Envato).
 - **P9**: branch protection em `main` (admin; exigir job `gates`).

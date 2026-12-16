@@ -32,18 +32,24 @@ await t('POST JSON com campos do contrato e _gotcha', async () => {
   assert.equal(call.init.headers['Content-Type'], 'application/json');
   assert.deepEqual(JSON.parse(call.init.body), data);
 });
-await t('400 => field-error com mensagem de campo', async () => {
-  const r = await run(resp(400, { error: 'invalid', fields: { email: 'invalido' } }));
+await t('400 real do backend: fields é ARRAY de nomes (contrato server/src/leads.js)', async () => {
+  const r = await run(resp(400, { error: 'validation', fields: ['email'] }));
   assert.equal(r.kind, 'field-error');
   assert.match(r.message, /e-?mail/i);
   assert.deepEqual(r.fields, ['email']);
+});
+await t('repro AC-21: mensagem curta => 400 fields=["mensagem"], UI aponta o campo (nao generico)', async () => {
+  const r = await run(resp(400, { error: 'validation', fields: ['mensagem'] }));
+  assert.equal(r.kind, 'field-error');
+  assert.match(r.message, /mensagem/);
+  assert.deepEqual(r.fields, ['mensagem']);
 });
 await t('400 sem fields => field-error generico (nao sucesso)', async () => {
   const r = await run(resp(400, {}));
   assert.equal(r.kind, 'field-error');
   assert.ok(r.message.length > 5);
 });
-await t('422 tratado como 400', async () => {
+await t('422 tratado como 400; objeto campo->mensagem tambem aceito (tolerancia)', async () => {
   assert.equal((await run(resp(422, { fields: { nome: 'x' } }))).kind, 'field-error');
 });
 await t('429 => rate-limit com mensagem propria', async () => {
