@@ -1,12 +1,14 @@
 import { makeRateLimiter } from './ratelimit.js';
 import { makeSessions } from './session.js';
-import { verifyPassword } from './password.js';
+import { verifyPassword, hashPassword } from './password.js';
 
 // Auth admin: login scrypt + sessão HMAC + CSRF + revogação server-side (addendum v1.1.0 §A).
 // ponytail: ADMIN_USERS no env, sem gerenciamento de usuários; upgrade = tabela de usuários.
 export const MAX_BODY = 8 * 1024;
 export const LOGIN_WINDOW_MS = 15 * 60_000;
 export const SESSION_TTL_MS = 8 * 3600_000;
+// Hash de descarte p/ equalizar o trabalho de scrypt quando a conta não existe (sem enumeration por tempo).
+const DUMMY_HASH = hashPassword('dummy-nao-e-credencial');
 
 const COOKIE = (token) => `session=${token}; Path=/; Max-Age=${SESSION_TTL_MS / 1000}; HttpOnly; Secure; SameSite=Strict`;
 const CLEAR_COOKIE = 'session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict';
@@ -35,6 +37,9 @@ export function makeAuthHandlers({ config, db, now = () => new Date(), sessions 
   const valid = (token) => {
     const s = sessions.verify(token);
     if (!s) return null;
+    // Sessão presa à credencial vigente: conta removida ou hash trocado (reinício com env novo) invalida.
+    const stored = typeof users[s.u] === 'string' ? users[s.u] : null;
+    if (stored === null || s.c !== sessions.fingerprint(stored)) return null;
     const row = revOf.get(s.u);
     if (row && Date.parse(s.iat) <= Date.parse(row.revoked_at)) return null;
     return s;
@@ -48,7 +53,7 @@ export function makeAuthHandlers({ config, db, now = () => new Date(), sessions 
     const method = ctx.req.method;
     if (method !== 'GET' && method !== 'HEAD' && method !== 'OPTIONS') {
       const origin = ctx.req.headers.origin;
-      if (!origin || !config.allowedOrigins.includes(origin)) return json(403, { error: 'forbidden origin' });
+      if (!origin || !config.adminOrigins.includes(origin)) return json(403, { error: 'forbidden origin' });
       if (ctx.req.headers['x-csrf-token'] !== sessions.csrfFor(token)) return json(403, { error: 'csrf' });
     }
     return handler({ ...ctx, session });
@@ -67,9 +72,9 @@ export function makeAuthHandlers({ config, db, now = () => new Date(), sessions 
       if (!email || !password) return json(400, { error: 'validation' });
       if (!limiter.hit(`ip:${ip}`) || !limiter.hit(`acct:${email}`)) return json(429, { error: 'too many requests' }, { 'retry-after': '900' });
       const stored = typeof users[email] === 'string' ? users[email] : null;
-      const ok = stored !== null && verifyPassword(stored, password);
+      const ok = verifyPassword(stored ?? DUMMY_HASH, password) && stored !== null;
       if (!ok) return json(401, { error: 'invalid credentials' });
-      const { token, csrf } = sessions.create(email);
+      const { token, csrf } = sessions.create(email, sessions.fingerprint(stored));
       return json(200, { csrf }, { 'set-cookie': COOKIE(token) });
     },
     logout: guard(async ({ session }) => {

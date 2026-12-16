@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { start, ORIGIN } from './helpers.js';
+import { start, ADMIN_ORIGIN } from './helpers.js';
 import { hashPassword } from '../src/password.js';
 
 const EMAIL = 'ezequias@kidev.tec.br';
@@ -20,9 +20,9 @@ test('integração: login/logout via HTTP com cookie e revogação', async () =>
   assert.match(cookie, /^session=/);
 
   // logout sem csrf → 403; com csrf+origin → 204 e cookie limpo
-  const lo1 = await fetch(`${base}/api/admin/logout`, { method: 'POST', headers: { cookie, origin: ORIGIN } });
+  const lo1 = await fetch(`${base}/api/admin/logout`, { method: 'POST', headers: { cookie, origin: ADMIN_ORIGIN } });
   assert.equal(lo1.status, 403);
-  const lo2 = await fetch(`${base}/api/admin/logout`, { method: 'POST', headers: { cookie, origin: ORIGIN, 'x-csrf-token': csrf } });
+  const lo2 = await fetch(`${base}/api/admin/logout`, { method: 'POST', headers: { cookie, origin: ADMIN_ORIGIN, 'x-csrf-token': csrf } });
   assert.equal(lo2.status, 204);
 
   // rota guardada de exemplo via authGuard exposto pelo app

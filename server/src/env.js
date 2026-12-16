@@ -4,6 +4,8 @@ export const REQUIRED = [
   'SMTP_FROM', 'LEADS_NOTIFY_TO', 'ADMIN_USERS', 'SESSION_SECRET', 'IP_HASH_SALT',
 ];
 
+const list = (v) => v.split(',').map((x) => x.trim()).filter(Boolean);
+
 export function loadEnv(env = process.env) {
   const missing = REQUIRED.filter((k) => !env[k]);
   if (missing.length) throw new Error(`missing env: ${missing.join(', ')}`);
@@ -12,7 +14,9 @@ export function loadEnv(env = process.env) {
   return {
     port,
     dbPath: env.DB_PATH,
-    allowedOrigins: env.ALLOWED_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
+    allowedOrigins: list(env.ALLOWED_ORIGINS),
+    // Origem do PAINEL (admin.kidev.tec.br, SPEC D10): separada da allowlist CORS pública do formulário.
+    adminOrigins: list(env.ADMIN_ORIGINS ?? 'https://admin.kidev.tec.br'),
     trustProxy: env.TRUST_PROXY ?? '',
     smtp: { host: env.SMTP_HOST, port: Number(env.SMTP_PORT), user: env.SMTP_USER, pass: env.SMTP_PASS, from: env.SMTP_FROM },
     notifyTo: env.LEADS_NOTIFY_TO,

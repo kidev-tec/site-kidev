@@ -5,7 +5,11 @@ const DAY_MS = 24 * 3600_000;
 // Limite de retenção: now - 12 meses (UTC). created_at é ISO-8601 UTC, comparável como texto.
 export function cutoff(now) {
   const d = new Date(now.getTime());
+  const day = d.getUTCDate();
+  d.setUTCDate(1); // evita overflow (29/02 → 01/03): clamp ao último dia do mês-alvo
   d.setUTCMonth(d.getUTCMonth() - RETENTION_MONTHS);
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, last));
   return d.toISOString();
 }
 

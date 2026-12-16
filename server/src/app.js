@@ -53,7 +53,7 @@ export function makeApp(config, { logSink, now, mailer, timers, startWorker = tr
     await router.handle(req, res);
     nodeRes.writeHead(res.status, res.headers);
     nodeRes.end(res.body);
-    log.request({ id, method: req.method, route: req.url.split('?')[0], status: res.status, ms: Date.now() - t0 });
+    log.request({ id, method: req.method, route: req.routeKey, status: res.status, ms: Date.now() - t0 });
   });
 
   return {

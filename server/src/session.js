@@ -14,9 +14,10 @@ function safeEqual(a, b) {
 export function makeSessions({ secret, now = () => new Date(), ttlMs = 8 * 3600_000 }) {
   const sig = (data) => hmacOf(secret, data);
   return {
-    create(user) {
+    // cred = impressão digital da credencial vigente (auth.js a calcula); troca de senha/remoção invalida a sessão.
+    create(user, cred = '') {
       const iat = now().toISOString();
-      const payload = b64u(JSON.stringify({ u: user, iat }));
+      const payload = b64u(JSON.stringify({ u: user, iat, c: cred }));
       const token = `${payload}.${sig(payload)}`;
       return { token, csrf: sig(`csrf|${token}`) };
     },
@@ -34,5 +35,6 @@ export function makeSessions({ secret, now = () => new Date(), ttlMs = 8 * 3600_
       return obj;
     },
     csrfFor: (token) => sig(`csrf|${token}`),
+    fingerprint: (stored) => sig(`cred|${stored}`),
   };
 }

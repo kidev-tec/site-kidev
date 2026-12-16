@@ -96,3 +96,18 @@ test('defaults reais: setInterval/clearInterval do runtime', async () => {
   await new Promise((r) => setTimeout(r, 30));
   ret.stop();
 });
+
+test('F5 borda de calendário: 29/02/2024 → cutoff 28/02/2023 (não 01/03/2023)', () => {
+  assert.equal(cutoff(new Date('2024-02-29T10:00:00.000Z')), '2023-02-28T10:00:00.000Z');
+  assert.equal(cutoff(new Date('2024-03-31T00:00:00.000Z')), '2023-03-31T00:00:00.000Z');
+  assert.equal(cutoff(new Date('2024-01-31T00:00:00.000Z')), '2023-01-31T00:00:00.000Z');
+});
+
+test('F5 borda: lead de 28/02/2023 é apagado em 29/02/2024 só se anterior ao cutoff', () => {
+  const { add, ret, ids } = setup({ t: new Date('2024-02-29T10:00:00.000Z') });
+  add('antes', 'NEW', '2023-02-28T09:59:59.999Z');
+  add('limite', 'NEW', '2023-02-28T10:00:00.000Z');
+  add('01-mar', 'NEW', '2023-03-01T00:00:00.000Z');
+  assert.equal(ret.run(), 1);
+  assert.deepEqual(ids(), ['01-mar', 'limite']);
+});
