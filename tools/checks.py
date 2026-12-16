@@ -155,6 +155,12 @@ if "new FormData" in html or "res.status === 201" not in read("assets", "js", "c
 if html.find("consulta-privacidade") < html.find('aria-label="Enviar mensagem"'):
     fail("G10", "aviso de privacidade deve ficar abaixo do botão")
 
+priv = html[html.find('id="consulta-privacidade"'):][:900]
+if "até 12 meses" in priv and "sem andamento" not in priv:
+    fail("G10", "aviso promete 12 meses sem a exceção de contatos em andamento (retenção real: NEW/LOST/SPAM)")
+if "7º, V" not in priv or "7º, IX" not in priv or "comercial@kidev.tec.br" not in priv:
+    fail("G10", "aviso sem base legal (V/IX) ou canal do titular")
+
 # ---------- relatório ----------
 if FAILURES:
     print("FAIL:")
