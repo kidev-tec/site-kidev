@@ -143,20 +143,20 @@ if ld:
         if any(k in address for k in ("streetAddress", "postalCode")): fail("G9", "endereço público detalhado")
     except json.JSONDecodeError: pass
 
-# ---------- G11 llm.txt (SEO/GEO para agentes) ----------
-llm_path = os.path.join(ROOT, "llm.txt")
+# ---------- G11 llms.txt (SEO/GEO para agentes) ----------
+llm_path = os.path.join(ROOT, "llms.txt")
 if not os.path.isfile(llm_path):
-    fail("G11", "llm.txt ausente na raiz")
+    fail("G11", "llms.txt ausente na raiz")
 else:
-    llm = read("llm.txt")
-    if len(llm.encode("utf-8")) < 200: fail("G11", "llm.txt vazio ou curto (<200B)")
-    if not llm.startswith("# KIDEV TEC"): fail("G11", "llm.txt: 1ª linha deve ser '# KIDEV TEC'")
+    llm = read("llms.txt")
+    if len(llm.encode("utf-8")) < 200: fail("G11", "llms.txt vazio ou curto (<200B)")
+    if not llm.startswith("# KIDEV TEC"): fail("G11", "llms.txt: 1ª linha deve ser '# KIDEV TEC'")
     for needle in ("Serviços", "Palavras-chave", "Contato:"):
-        if needle not in llm: fail("G11", f"llm.txt sem seção/campo: {needle}")
-    if not re.search(r"https://\S+", llm): fail("G11", "llm.txt sem link https")
-    if not any(a.get("rel") == "llm.txt" and a.get("href") and os.path.isfile(os.path.join(ROOT, a["href"]))
+        if needle not in llm: fail("G11", f"llms.txt sem seção/campo: {needle}")
+    if not re.search(r"https://\S+", llm): fail("G11", "llms.txt sem link https")
+    if not any(a.get("rel") == "llms.txt" and a.get("href") and os.path.isfile(os.path.join(ROOT, a["href"]))
                for t, a in p.attrs if t == "link"):
-        fail("G11", 'index.html sem <link rel="llm.txt"> resolvendo para arquivo')
+        fail("G11", 'index.html sem <link rel="llms.txt"> resolvendo para arquivo')
 
 # ---------- relatório ----------
 if FAILURES:
