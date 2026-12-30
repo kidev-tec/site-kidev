@@ -32,7 +32,7 @@ jobs:
           python3 tools/serve.py 8080 &
           sleep 2
       - name: Lighthouse CI
-        uses: treosh/lighthouse-ci-action@v12
+        uses: treosh/lighthouse-ci-action@v13
         with:
           urls: http://localhost:8080/
           configPath: lighthouserc.json
