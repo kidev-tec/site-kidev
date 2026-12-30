@@ -17,6 +17,10 @@ CREATE TABLE IF NOT EXISTS contact_leads (
 );
 CREATE INDEX IF NOT EXISTS idx_leads_status_created ON contact_leads(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_leads_email_pending ON contact_leads(email_next_at) WHERE email_status='PENDING';
+CREATE TABLE IF NOT EXISTS session_revs (
+  user TEXT PRIMARY KEY,
+  revoked_at TEXT NOT NULL
+);
 `;
 
 export function openDb(path) {
