@@ -37,3 +37,52 @@ jobs:
           configPath: lighthouserc.json
           uploadArtifacts: true
           temporaryPublicStorage: true
+
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Detecta mudanca em server/ (job so roda quando server/** muda)
+        id: changed
+        working-directory: .
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          else
+            base="${{ github.event.before }}"
+          fi
+          if [ -z "$base" ] || echo "$base" | grep -qE '^0+$' || ! git cat-file -e "$base" 2>/dev/null; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$base" "${{ github.sha }}" | grep -q '^server/'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "server/** sem mudancas — job ignorado"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.changed.outputs.run == 'true'
+        with:
+          node-version: "22.23"
+      - if: steps.changed.outputs.run == 'true'
+        run: npm ci --ignore-scripts
+      - if: steps.changed.outputs.run == 'true'
+        name: Lint
+        run: npm run lint
+      - if: steps.changed.outputs.run == 'true'
+        name: Testes + cobertura 100 (lines/branches/functions)
+        run: npm test
+      - if: steps.changed.outputs.run == 'true'
+        name: npm audit (runtime)
+        run: npm audit --omit=dev --audit-level=high
+      - if: steps.changed.outputs.run == 'true'
+        name: Gitleaks (repo inteiro, AC-20)
+        working-directory: .
+        run: |
+          v=8.30.0
+          curl -sSL "https://github.com/gitleaks/gitleaks/releases/download/v${v}/gitleaks_${v}_linux_x64.tar.gz" | tar xz gitleaks
+          ./gitleaks git --exit-code 1 .
