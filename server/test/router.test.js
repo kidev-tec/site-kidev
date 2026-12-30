@@ -62,3 +62,12 @@ test('percent-encoding inválido em param => 400', async () => {
   r.add('GET', '/a/:id', async () => ({ status: 200, json: {} }));
   assert.equal((await call(r, 'GET', '/a/%E0%A4%A')).status, 400);
 });
+
+test('F3 routeKey: template da rota, nunca o path bruto (sem PII em log)', async () => {
+  const r = makeRouter();
+  r.add('GET', '/admin/leads/:id', async () => ({ status: 200, json: {} }));
+  const run = async (method, url) => { const req = { method, url, headers: {} }; await r.handle(req, {}); return req.routeKey; };
+  assert.equal(await run('GET', '/admin/leads/maria@x.com?q=segredo'), '/admin/leads/:id');
+  assert.equal(await run('GET', '/qualquer/joao@x.com'), '<unmatched>');
+  assert.equal(await run('DELETE', '/admin/leads/joao@x.com'), '<method-not-allowed>');
+});

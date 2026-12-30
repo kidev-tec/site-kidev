@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { start, ORIGIN } from './helpers.js';
+import { start, ADMIN_ORIGIN, ORIGIN } from './helpers.js';
 import { hashPassword } from '../src/password.js';
 import { modules } from '../src/modules.js';
 
@@ -15,7 +15,7 @@ async function boot(over = {}) {
     return { cookie: r.headers.get('set-cookie').split(';')[0], csrf: (await r.json()).csrf };
   };
   const get = (path, cookie, headers = {}) => fetch(`${s.base}${path}`, { redirect: 'manual', headers: { ...(cookie ? { cookie } : {}), ...headers } });
-  const form = (path, fields, { cookie, origin = ORIGIN, csrf, header } = {}) => fetch(`${s.base}${path}`, {
+  const form = (path, fields, { cookie, origin = ADMIN_ORIGIN, csrf, header } = {}) => fetch(`${s.base}${path}`, {
     method: 'POST', redirect: 'manual',
     headers: { 'content-type': 'application/x-www-form-urlencoded', ...(cookie ? { cookie } : {}), ...(origin ? { origin } : {}), ...(header ? { 'x-csrf-token': header } : {}) },
     body: new URLSearchParams({ ...(csrf !== undefined ? { _csrf: csrf } : {}), ...fields }).toString(),
@@ -260,10 +260,10 @@ test('body de form grande → 413; sessão revogada no logout volta a 302', asyn
   t.seed(1);
   const { cookie, csrf } = await t.login();
   const big = await fetch(`${t.base}/admin/leads/id-000/status`, {
-    method: 'POST', headers: { cookie, origin: ORIGIN, 'content-type': 'application/x-www-form-urlencoded' }, body: `_csrf=${csrf}&status=${'A'.repeat(20_000)}`,
+    method: 'POST', headers: { cookie, origin: ADMIN_ORIGIN, 'content-type': 'application/x-www-form-urlencoded' }, body: `_csrf=${csrf}&status=${'A'.repeat(20_000)}`,
   });
   assert.equal(big.status, 413);
-  await fetch(`${t.base}/api/admin/logout`, { method: 'POST', headers: { cookie, origin: ORIGIN, 'x-csrf-token': csrf } });
+  await fetch(`${t.base}/api/admin/logout`, { method: 'POST', headers: { cookie, origin: ADMIN_ORIGIN, 'x-csrf-token': csrf } });
   assert.equal((await t.get('/admin/leads', cookie)).status, 302);
   } finally {
     await t.close();
@@ -294,6 +294,59 @@ test('erro interno no dashboard → 500 HTML genérico sem vazar', async () => {
   const txt = await r.text();
   assert.ok(!/contact_leads|SQL|no such table/i.test(txt));
   t.db.exec('ALTER TABLE contact_leads_bak RENAME TO contact_leads');
+  } finally {
+    await t.close();
+  }
+});
+
+test('F1 origem do painel ≠ CORS público: status/resend/logout aceitos com origem admin; origem do site público NÃO muta', async () => {
+  let t;
+  try {
+    t = await boot();
+    t.seed(2, (i) => (i === 1 ? { email_status: 'FAILED' } : {}));
+    const { cookie, csrf } = await t.login();
+    // origem do site público (allowedOrigins) NÃO autoriza mutação do painel
+    assert.equal((await t.form('/admin/leads/id-000/status', { status: 'WON' }, { cookie, csrf, origin: ORIGIN })).status, 403);
+    assert.equal(t.db.prepare('SELECT status FROM contact_leads WHERE id=?').get('id-000').status, 'NEW');
+    const lo403 = await fetch(`${t.base}/api/admin/logout`, { method: 'POST', headers: { cookie, origin: ORIGIN, 'x-csrf-token': csrf } });
+    assert.equal(lo403.status, 403);
+    // origem real do painel: status + reenvio + logout aceitos
+    assert.equal((await t.form('/admin/leads/id-000/status', { status: 'CONTACTED' }, { cookie, csrf })).status, 303);
+    assert.equal(t.db.prepare('SELECT status FROM contact_leads WHERE id=?').get('id-000').status, 'CONTACTED');
+    assert.equal((await t.form('/admin/leads/id-001/resend', {}, { cookie, csrf })).status, 303);
+    assert.equal(t.db.prepare('SELECT email_status FROM contact_leads WHERE id=?').get('id-001').email_status, 'PENDING');
+    const lo = await fetch(`${t.base}/api/admin/logout`, { method: 'POST', headers: { cookie, origin: ADMIN_ORIGIN, 'x-csrf-token': csrf } });
+    assert.equal(lo.status, 204);
+    assert.equal((await t.get('/admin/leads', cookie)).status, 302); // sessão revogada de fato
+  } finally {
+    await t.close();
+  }
+});
+
+test('F1 CORS público do formulário NÃO ganhou a origem do painel (sem abrir CORS)', async () => {
+  const t = await boot();
+  try {
+    const r = await fetch(`${t.base}/api/leads`, { method: 'OPTIONS', headers: { origin: ADMIN_ORIGIN } });
+    assert.equal(r.status, 403);
+    assert.equal(r.headers.get('access-control-allow-origin'), null);
+  } finally {
+    await t.close();
+  }
+});
+
+test('F3 PII em pathname/query/corpo não chega ao sink do log (404, 405, rota válida)', async () => {
+  const t = await boot();
+  try {
+    const M = 'PII-MARKER-7f3a';
+    await fetch(`${t.base}/${M}@x.com/${M}?email=${M}`);                              // 404
+    await fetch(`${t.base}/health/${M}`, { method: 'POST', body: M });               // 404
+    await fetch(`${t.base}/admin/leads/${M}@x.com?q=${M}`, { redirect: 'manual' });  // rota válida (302 sem sessão)
+    await fetch(`${t.base}/api/leads`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nome: M }) }); // 405
+    const all = t.logs.join('\n');
+    assert.equal(t.logs.length >= 4, true);
+    assert.equal(all.includes(M), false, 'marcador sintético vazou para o log');
+    const routes = t.logs.map((l) => JSON.parse(l).route);
+    assert.deepEqual(routes.slice(0, 4), ['<unmatched>', '<unmatched>', '/admin/leads/:id', '<method-not-allowed>']);
   } finally {
     await t.close();
   }

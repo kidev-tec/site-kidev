@@ -46,3 +46,10 @@ test('REQUIRED não inclui PORT/TRUST_PROXY', () => {
   assert.ok(!REQUIRED.includes('PORT') && !REQUIRED.includes('TRUST_PROXY'));
   assert.equal(REQUIRED.length, 11);
 });
+
+test('F1 ADMIN_ORIGINS: opcional, separada de ALLOWED_ORIGINS; default = host admin da SPEC D10', () => {
+  assert.deepEqual(loadEnv(full).adminOrigins, ['https://admin.kidev.tec.br']);
+  const c = loadEnv({ ...full, ADMIN_ORIGINS: 'https://painel.test, https://admin.test' });
+  assert.deepEqual(c.adminOrigins, ['https://painel.test', 'https://admin.test']);
+  assert.deepEqual(c.allowedOrigins, ['https://a.test', 'https://b.test']);
+});

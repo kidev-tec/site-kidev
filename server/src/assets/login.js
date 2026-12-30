@@ -14,7 +14,10 @@ if (form) {
 const sair = document.getElementById('sair');
 if (sair) {
   sair.addEventListener('click', async () => {
-    await post('/api/admin/logout', null, { 'x-csrf-token': sair.dataset.csrf });
-    location.href = '/admin/login';
+    const r = await post('/api/admin/logout', null, { 'x-csrf-token': sair.dataset.csrf });
+    if (r.ok) { location.href = '/admin/login'; return; }
+    // Logout NÃO aceito pelo servidor (origem/CSRF/sessão): não declarar êxito; sessão segue ativa.
+    const erro = document.getElementById('erro');
+    if (erro) { erro.textContent = 'Não foi possível sair agora. Tente novamente.'; erro.hidden = false; }
   });
 }

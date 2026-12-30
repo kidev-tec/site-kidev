@@ -5,7 +5,7 @@ export function makeRouter({ onError } = {}) {
     add(method, path, handler) {
       const keys = [];
       const re = new RegExp(`^${path.replace(/:(\w+)/g, (_, k) => (keys.push(k), '([^/]+)'))}$`);
-      routes.push({ method, re, keys, handler });
+      routes.push({ method, path, re, keys, handler });
     },
     async handle(req, res) {
       const send = (status, headers, body) => { res.status = status; res.headers = headers; res.body = body; };
@@ -13,9 +13,11 @@ export function makeRouter({ onError } = {}) {
       const matches = routes.filter((r) => r.re.test(path));
       const route = matches.find((r) => r.method === req.method);
       if (!route) {
-        if (matches.length) return send(405, { allow: matches.map((m) => m.method).join(', ') }, '');
+        if (matches.length) { req.routeKey = '<method-not-allowed>'; return send(405, { allow: matches.map((m) => m.method).join(', ') }, ''); }
+        req.routeKey = '<unmatched>';
         return send(404, {}, '');
       }
+      req.routeKey = route.path; // template (nunca o path bruto: sem PII no log, AC-09)
       try {
         const vals = route.re.exec(path).slice(1);
         const params = {};

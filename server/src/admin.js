@@ -33,7 +33,7 @@ export function mountAdmin({ router, db, config, now = () => new Date(), session
     const csrf = () => sessions.csrfFor(token);
     if (mutating) {
       const origin = req.headers.origin;
-      if (!origin || !config.allowedOrigins.includes(origin)) return html(403, errorPage({ code: 403, message: 'Origem não permitida.' }));
+      if (!origin || !config.adminOrigins.includes(origin)) return html(403, errorPage({ code: 403, message: 'Origem não permitida.' }));
       const form = await formOf(req);
       if (form === null) return html(413, errorPage({ code: 413, message: 'Requisição grande demais.' }));
       req.form = form;
