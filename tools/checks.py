@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gates G1–G8 do site KIDEV TEC (SPEC-v2). stdlib pura. Exit 0 = verde."""
+"""Gates G1–G11 do site KIDEV TEC (SPEC-v2). stdlib pura. Exit 0 = verde."""
 import json, os, re, sys
 from html.parser import HTMLParser
 
@@ -78,6 +78,7 @@ for ref in p.srcs + [a["href"] for t, a in p.attrs if t == "link" and "href" in 
 total = 0; img_dir = 0
 for dirpath, _, files in os.walk(ROOT):
     if os.sep + ".git" + os.sep in dirpath + os.sep: continue
+    if os.path.join(ROOT, "server") + os.sep in dirpath + os.sep: continue  # ADDENDUM v1.0.1: G5 = raiz estatica; server/ tem orcamento proprio
     for fn in files:
         fp = os.path.join(dirpath, fn); sz = os.path.getsize(fp)
         total += sz
@@ -143,9 +144,42 @@ if ld:
         if any(k in address for k in ("streetAddress", "postalCode")): fail("G9", "endereço público detalhado")
     except json.JSONDecodeError: pass
 
+# ---------- G10 form de contato (SPEC-FORM-1 D10) ----------
+if "formspree" in html.lower() or "formspree" in read("assets", "js", "consulta-form.js").lower():
+    fail("G10", "resquício Formspree")
+if 'data-endpoint="https://admin.kidev.tec.br/api/leads"' not in html:
+    fail("G10", "data-endpoint do form ausente/divergente")
+if 'assets/js/consulta-form.js' not in html or 'aria-live="polite"' not in html or 'id="consulta-status"' not in html:
+    fail("G10", "script do form ou região aria-live ausente")
+if "new FormData" in html or "res.status === 201" not in read("assets", "js", "consulta-form.js"):
+    fail("G10", "envio deve ser JSON e sucesso só com 201")
+if html.find("consulta-privacidade") < html.find('aria-label="Enviar mensagem"'):
+    fail("G10", "aviso de privacidade deve ficar abaixo do botão")
+
+priv = html[html.find('id="consulta-privacidade"'):][:900]
+if "até 12 meses" in priv and "sem andamento" not in priv:
+    fail("G10", "aviso promete 12 meses sem a exceção de contatos em andamento (retenção real: NEW/LOST/SPAM)")
+if "7º, V" not in priv or "7º, IX" not in priv or "comercial@kidev.tec.br" not in priv:
+    fail("G10", "aviso sem base legal (V/IX) ou canal do titular")
+
+# ---------- G11 llms.txt (SEO/GEO para agentes) ----------
+llm_path = os.path.join(ROOT, "llms.txt")
+if not os.path.isfile(llm_path):
+    fail("G11", "llms.txt ausente na raiz")
+else:
+    llm = read("llms.txt")
+    if len(llm.encode("utf-8")) < 200: fail("G11", "llms.txt vazio ou curto (<200B)")
+    if not llm.startswith("# KIDEV TEC"): fail("G11", "llms.txt: 1ª linha deve ser '# KIDEV TEC'")
+    for needle in ("Serviços", "Palavras-chave", "Contato:"):
+        if needle not in llm: fail("G11", f"llms.txt sem seção/campo: {needle}")
+    if not re.search(r"https://\S+", llm): fail("G11", "llms.txt sem link https")
+    if not any(a.get("rel") == "llms.txt" and a.get("href") and os.path.isfile(os.path.join(ROOT, a["href"]))
+               for t, a in p.attrs if t == "link"):
+        fail("G11", 'index.html sem <link rel="llms.txt"> resolvendo para arquivo')
+
 # ---------- relatório ----------
 if FAILURES:
     print("FAIL:")
     for f in FAILURES: print(" " + f)
     sys.exit(1)
-print(f"OK: G1-G9 verdes. repo={total}B, assets/img={img_dir}B, imgs={len(p.imgs)}, h1={p.h1}")
+print(f"OK: G1-G11 verdes. repo={total}B, assets/img={img_dir}B, imgs={len(p.imgs)}, h1={p.h1}")
