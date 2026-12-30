@@ -5,6 +5,8 @@ import { makeLogger } from './log.js';
 import { makeRouter } from './router.js';
 import { makeRateLimiter } from './ratelimit.js';
 import { makeLeadsHandlers } from './leads.js';
+import { makeMailer } from './mailer.js';
+import { makeWorker } from './worker.js';
 
 // Lê o body respeitando o teto; devolve null se exceder (nunca bufferiza além do teto).
 function readBody(req, max) {
@@ -17,11 +19,15 @@ function readBody(req, max) {
   });
 }
 
-export function makeApp(config, { logSink, now } = {}) {
+export function makeApp(config, { logSink, now, mailer, timers, startWorker = true } = {}) {
   const db = openDb(config.dbPath);
   const log = makeLogger(logSink);
   const limiter = makeRateLimiter({ max: 5, windowMs: 600_000 }); // ponytail: ver ratelimit.js
   const leads = makeLeadsHandlers({ config, db, limiter, now });
+  const worker = makeWorker({
+    db, mailer: mailer ?? makeMailer({ smtp: config.smtp, notifyTo: config.notifyTo }), now,
+    onError: (e) => log.error('worker', e), ...timers,
+  });
   let currentId = '';
   const router = makeRouter({ onError: (e) => log.error(currentId, e) });
   router.add('GET', '/health', async () => ({ status: 200, json: { ok: true } }));
@@ -41,8 +47,8 @@ export function makeApp(config, { logSink, now } = {}) {
   });
 
   return {
-    db,
-    listen: (port) => new Promise((resolve) => server.listen(port, () => resolve(server.address().port))),
-    close: () => new Promise((resolve) => { server.close(() => { db.close(); resolve(); }); server.closeAllConnections(); }),
+    db, worker,
+    listen: (port) => new Promise((resolve) => server.listen(port, () => { if (startWorker) worker.start(); resolve(server.address().port); })),
+    close: () => new Promise((resolve) => { worker.stop(); server.close(() => { db.close(); resolve(); }); server.closeAllConnections(); }),
   };
 }
