@@ -40,7 +40,9 @@ test('registro de módulos: só leads', () => {
 });
 
 test('AC-11 sem sessão: /admin/* → 302 /admin/login (nunca 200); POST também', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   for (const p of ['/admin', '/admin/leads', '/admin/leads/x']) {
     const r = await t.get(p);
     assert.equal(r.status, 302, p);
@@ -49,30 +51,42 @@ test('AC-11 sem sessão: /admin/* → 302 /admin/login (nunca 200); POST também
   }
   const p = await t.form('/admin/leads/x/status', { status: 'WON' });
   assert.equal(p.status, 302);
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('/admin autenticado → 302 /admin/leads', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   const { cookie } = await t.login();
   const r = await t.get('/admin', cookie);
   assert.equal(r.status, 302);
   assert.equal(r.headers.get('location'), '/admin/leads');
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('status/resend sem `now` injetado usam relógio real (prod)', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   t.seed(1);
   const { cookie, csrf } = await t.login();
   const r = await t.form('/admin/leads/id-000/status', { status: 'QUALIFIED' }, { cookie, csrf });
   assert.equal(r.status, 303);
   assert.ok(Date.parse(t.db.prepare('SELECT updated_at FROM contact_leads WHERE id=?').get('id-000').updated_at) > Date.parse('2026-01-02'));
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('login page pública, CSP estrita + assets externos', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   const r = await t.get('/admin/login');
   assert.equal(r.status, 200);
   assert.match(r.headers.get('content-type'), /text\/html/);
@@ -87,11 +101,15 @@ test('login page pública, CSP estrita + assets externos', async () => {
   assert.equal(js.status, 200);
   assert.match(js.headers.get('content-type'), /javascript/);
   assert.ok(!/eval\(|innerHTML/.test(await js.text()));
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('AC-13 lista paginada 25/pág, created_at desc id desc, filtro por status, email_status', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   t.seed(30, (i) => ({ status: i % 2 ? 'CONTACTED' : 'NEW', email_status: i === 29 ? 'FAILED' : 'SENT' }));
   const { cookie } = await t.login();
   const p1 = await (await t.get('/admin/leads', cookie)).text();
@@ -108,11 +126,15 @@ test('AC-13 lista paginada 25/pág, created_at desc id desc, filtro por status, 
   const r = await t.get('/admin/leads', cookie);
   assert.equal(r.headers.get('cache-control'), 'no-store');
   assert.match(r.headers.get('content-security-policy'), /^default-src 'self'/);
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('lista: empate de created_at ordena por id desc; page inválida→1; page além→última; status inválido→400', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   const ins = t.db.prepare('INSERT INTO contact_leads (id,nome,email,servico,mensagem,origem,ip_hash,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)');
   for (const id of ['a', 'b', 'c']) ins.run(id, id, 'e@x.com', 's', 'm', 'o', 'h', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');
   const { cookie } = await t.login();
@@ -121,18 +143,26 @@ test('lista: empate de created_at ordena por id desc; page inválida→1; page a
   for (const q of ['page=abc', 'page=0', 'page=-3']) assert.match(await (await t.get(`/admin/leads?${q}`, cookie)).text(), /Página 1 de 1/, q);
   assert.match(await (await t.get('/admin/leads?page=99', cookie)).text(), /Página 1 de 1/);
   assert.equal((await t.get('/admin/leads?status=HACK', cookie)).status, 400);
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('lista vazia: estado vazio', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   const { cookie } = await t.login();
   assert.match(await (await t.get('/admin/leads', cookie)).text(), /Nenhum lead/);
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('detalhe: 200 com dados; 404 inexistente (HTML, escapado)', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   t.seed(1);
   const { cookie } = await t.login();
   const ok = await t.get('/admin/leads/id-000', cookie);
@@ -141,11 +171,15 @@ test('detalhe: 200 com dados; 404 inexistente (HTML, escapado)', async () => {
   const nf = await t.get('/admin/leads/nao-existe', cookie);
   assert.equal(nf.status, 404);
   assert.match(nf.headers.get('content-type'), /text\/html/);
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('AC-16 XSS e2e: <script> em mensagem/nome renderiza inerte na lista e no detalhe', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   const evil = '<script>window.pwn=1</script><img src=x onerror=alert(1)>';
   t.db.prepare('INSERT INTO contact_leads (id,nome,email,servico,mensagem,origem,ip_hash,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?)')
     .run('xss', evil, 'e@x.com', evil, evil, evil, 'h', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');
@@ -156,11 +190,15 @@ test('AC-16 XSS e2e: <script> em mensagem/nome renderiza inerte na lista e no de
     assert.ok(!html.includes('<img src=x'), p);
     assert.ok(html.includes('&lt;script&gt;window.pwn=1&lt;/script&gt;'), p);
   }
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('AC-14 status: sem csrf/origin errada → 403; válido atualiza status+updated_at; enum inválido → 400; inexistente → 404', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   t.seed(1);
   const { cookie, csrf } = await t.login();
   const before = t.db.prepare('SELECT updated_at FROM contact_leads WHERE id=?').get('id-000').updated_at;
@@ -186,11 +224,15 @@ test('AC-14 status: sem csrf/origin errada → 403; válido atualiza status+upda
   const viaHeader = await t.form('/admin/leads/id-000/status', { status: 'LOST' }, { cookie, header: csrf });
   assert.equal(viaHeader.status, 303);
   assert.equal(t.db.prepare('SELECT status FROM contact_leads WHERE id=?').get('id-000').status, 'LOST');
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('AC-15 resend atômico: só FAILED → PENDING attempts=0; outros → 409 sem mudar', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   t.seed(2, (i) => ({ email_status: i === 0 ? 'FAILED' : 'SENT' }));
   t.db.prepare("UPDATE contact_leads SET email_attempts=5, email_next_at='2099-01-01', email_last_error='SEND_FAILED' WHERE id='id-000'").run();
   const { cookie, csrf } = await t.login();
@@ -206,11 +248,15 @@ test('AC-15 resend atômico: só FAILED → PENDING attempts=0; outros → 409 s
   assert.deepEqual({ ...row }, { email_status: 'PENDING', email_attempts: 0, email_next_at: null, email_last_error: null });
   // segundo reenvio (já PENDING) → 409: UPDATE condicional, sem corrida
   assert.equal((await t.form('/admin/leads/id-000/resend', {}, { cookie, csrf })).status, 409);
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('body de form grande → 413; sessão revogada no logout volta a 302', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   t.seed(1);
   const { cookie, csrf } = await t.login();
   const big = await fetch(`${t.base}/admin/leads/id-000/status`, {
@@ -219,20 +265,28 @@ test('body de form grande → 413; sessão revogada no logout volta a 302', asyn
   assert.equal(big.status, 413);
   await fetch(`${t.base}/api/admin/logout`, { method: 'POST', headers: { cookie, origin: ORIGIN, 'x-csrf-token': csrf } });
   assert.equal((await t.get('/admin/leads', cookie)).status, 302);
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('sem PII em log: nome/email do lead não aparecem nos logs de request', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   t.seed(1);
   const { cookie } = await t.login();
   await t.get('/admin/leads/id-000', cookie);
   assert.ok(!t.logs.join('\n').match(/Nome 0|n0@x\.com/));
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });
 
 test('erro interno no dashboard → 500 HTML genérico sem vazar', async () => {
-  const t = await boot();
+  let t;
+  try {
+    t = await boot();
   const { cookie } = await t.login();
   t.db.exec('ALTER TABLE contact_leads RENAME TO contact_leads_bak');
   const r = await t.get('/admin/leads', cookie);
@@ -240,5 +294,7 @@ test('erro interno no dashboard → 500 HTML genérico sem vazar', async () => {
   const txt = await r.text();
   assert.ok(!/contact_leads|SQL|no such table/i.test(txt));
   t.db.exec('ALTER TABLE contact_leads_bak RENAME TO contact_leads');
-  await t.close();
+  } finally {
+    await t.close();
+  }
 });

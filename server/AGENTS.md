@@ -15,7 +15,7 @@ Escopo: backend do form de contato (SPEC-FORM-1 + ADDENDUM v1.0.1, vault `gestao
 
 ## Mapa
 `src/env` config · `src/db` SQLite+migração idempotente · `src/router` roteador · `src/leads` POST/OPTIONS `/api/leads` · `src/validate` · `src/ratelimit` · `src/log` · `src/app` http+wiring · `src/main`/`index` boot.
-Próximos cards: 2b mailer/worker · 2c auth/sessão/CSRF · 2d dashboard · 2e retenção/Dockerfile/deploy.
+`src/retention` job LGPD diário (AC-17) · `src/backup` VACUUM INTO + poda 30d · `scripts/{backup,erase-lead,hash-password}.js` · `Dockerfile` (context=server/) · `docs/deploy.md` (Dokploy+Tunnel+backup+runbook LGPD+PH-2..8).
 
 ## ponytail (tetos)
 SQLite single-file/1 instância; rate-limit em memória; `node:sqlite` experimental no Node 22; lint zero-dep (`scripts/lint.js`).
